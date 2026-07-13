@@ -7,6 +7,54 @@ import { GoogleGenAI } from '@google/genai';
 
 dotenv.config();
 
+// Global index tracker for round-robin key rotation
+let currentKeyIndex = 0;
+
+const getApiKeys = () => {
+  const keysStr = process.env.GEMINI_API_KEYS || process.env.GEMINI_API_KEY || '';
+  return keysStr
+    .split(',')
+    .map(k => k.trim())
+    .filter(k => k.length > 0);
+};
+
+async function generateContentWithRotation(contents, config) {
+  const keys = getApiKeys();
+  if (keys.length === 0) {
+    throw new Error('No API keys found in environment variables.');
+  }
+
+  let lastError = null;
+  const initialIndex = currentKeyIndex;
+
+  for (let attempt = 0; attempt < keys.length; attempt++) {
+    const idx = (initialIndex + attempt) % keys.length;
+    const apiKey = keys[idx];
+
+    try {
+      console.log(`[Key Rotation] Menggunakan API Key index ke-${idx} (akhirannya: ...${apiKey.slice(-6)})`);
+      const ai = new GoogleGenAI({ apiKey });
+      
+      const response = await ai.models.generateContent({
+        model: 'gemini-2.0-flash',
+        contents,
+        config
+      });
+
+      // Update current index to the successful key
+      currentKeyIndex = idx;
+      return response;
+    } catch (error) {
+      console.error(`[Key Rotation Error] Key index ke-${idx} gagal: ${error.message}`);
+      lastError = error;
+      // Rotate index to the next key for subsequent requests
+      currentKeyIndex = (idx + 1) % keys.length;
+    }
+  }
+
+  throw lastError || new Error('All API keys failed.');
+}
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
@@ -448,19 +496,7 @@ app.post('/api/verify', async (req, res) => {
     return res.status(400).json({ error: 'Klaim tidak boleh kosong.' });
   }
 
-  // Gunakan API Key eksklusif dari env
-  const apiKeyToUse = process.env.GEMINI_API_KEY;
-
   try {
-    // Jika API key tidak ada, langsung gunakan Fallback Demo
-    if (!apiKeyToUse || apiKeyToUse.startsWith('AQ.')) {
-      console.log(`[Demo Fallback - Invalid Key Format] Menghasilkan data simulasi untuk klaim: "${claim}"`);
-      const demoData = getMockResponse(claim);
-      return res.json(demoData);
-    }
-
-    const ai = new GoogleGenAI({ apiKey: apiKeyToUse });
-
     const prompt = `Anda adalah "Orchestrator & Judge Agent" dalam sistem verifikasi klaim ilmiah mutakhir bernama "checkurfacts.".
 Tugas utama Anda adalah memimpin proses investigasi, melakukan validasi berbasis data objektif menggunakan hasil pencarian Google Search grounding, dan bertindak sebagai pembuat keputusan final (Wasit Utama).
 
@@ -546,15 +582,10 @@ Kembalikan HASIL INVESTIGASI ANDA DALAM FORMAT JSON BERIKUT (Pastikan respon han
   }
 }`;
 
-    // Mengaktifkan Google Search grounding
-    const response = await ai.models.generateContent({
-      model: 'gemini-2.0-flash',
-      contents: prompt,
-      config: {
-        tools: [{ googleSearch: {} }],
-        responseMimeType: 'application/json',
-        temperature: 0.85
-      }
+    const response = await generateContentWithRotation(prompt, {
+      tools: [{ googleSearch: {} }],
+      responseMimeType: 'application/json',
+      temperature: 0.85
     });
 
     let textResponse = response.text || '';
@@ -583,20 +614,7 @@ app.post('/api/regenerate-assets', async (req, res) => {
     return res.status(400).json({ error: 'Klaim tidak boleh kosong.' });
   }
 
-  const apiKeyToUse = process.env.GEMINI_API_KEY;
-
   try {
-    // Fallback: re-generate from mock (scene pools will give fresh random variation)
-    if (!apiKeyToUse || apiKeyToUse.startsWith('AQ.')) {
-      const mockFull = getMockResponse(claim);
-      return res.json({
-        tiktokScript: mockFull.tiktokScript,
-        instagramCarousel: mockFull.instagramCarousel
-      });
-    }
-
-    const ai = new GoogleGenAI({ apiKey: apiKeyToUse });
-
     const assetsPrompt = `Anda adalah kreator konten viral yang ahli membuat skrip TikTok/Reels yang informatif dan hook-based.
 
 Klaim yang sudah diverifikasi sebelumnya:
@@ -632,14 +650,10 @@ Kembalikan HANYA JSON bersih berikut tanpa markdown:
   }
 }`;
 
-    const response = await ai.models.generateContent({
-      model: 'gemini-2.0-flash',
-      contents: assetsPrompt,
-      config: {
-        tools: [{ googleSearch: {} }],
-        responseMimeType: 'application/json',
-        temperature: 1.1   // lebih tinggi untuk variasi kreatif
-      }
+    const response = await generateContentWithRotation(assetsPrompt, {
+      tools: [{ googleSearch: {} }],
+      responseMimeType: 'application/json',
+      temperature: 1.1   // lebih tinggi untuk variasi kreatif
     });
 
     let textResponse = response.text || '';
