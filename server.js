@@ -442,14 +442,14 @@ const getMockResponse = (claim) => {
 };
 
 app.post('/api/verify', async (req, res) => {
-  const { claim, apiKey } = req.body;
+  const { claim } = req.body;
 
   if (!claim) {
     return res.status(400).json({ error: 'Klaim tidak boleh kosong.' });
   }
 
-  // Gunakan API Key yang dikirim oleh client, atau default dari env
-  const apiKeyToUse = apiKey || process.env.GEMINI_API_KEY;
+  // Gunakan API Key eksklusif dari env
+  const apiKeyToUse = process.env.GEMINI_API_KEY;
 
   try {
     // Jika API key tidak ada, langsung gunakan Fallback Demo
@@ -577,13 +577,13 @@ Kembalikan HASIL INVESTIGASI ANDA DALAM FORMAT JSON BERIKUT (Pastikan respon han
 
 // --- Regenerate Assets Only (tanpa re-run investigasi penuh) ---
 app.post('/api/regenerate-assets', async (req, res) => {
-  const { claim, apiKey } = req.body;
+  const { claim } = req.body;
 
   if (!claim) {
     return res.status(400).json({ error: 'Klaim tidak boleh kosong.' });
   }
 
-  const apiKeyToUse = apiKey || process.env.GEMINI_API_KEY;
+  const apiKeyToUse = process.env.GEMINI_API_KEY;
 
   try {
     // Fallback: re-generate from mock (scene pools will give fresh random variation)

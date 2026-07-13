@@ -1,10 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
   // --- DOM Elements ---
-  const btnSettings = document.getElementById('btn-settings');
-  const settingsPanel = document.getElementById('settings-panel');
-  const inputApiKey = document.getElementById('input-api-key');
-  const btnSaveKey = document.getElementById('btn-save-key');
-  const keyStatus = document.getElementById('key-status');
 
   const inputClaim = document.getElementById('input-claim');
   const btnVerify = document.getElementById('btn-verify');
@@ -44,39 +39,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let lastClaim = ''; // track last searched claim for asset regeneration
 
-  // --- API Key Initialization ---
-  let apiKeyValue = localStorage.getItem('gemini_api_key') || '';
-  if (apiKeyValue) {
-    inputApiKey.value = apiKeyValue;
-    updateKeyStatus('API Key dimuat dari penyimpanan lokal', 'success');
-  }
-
-  // --- Toggle Settings Panel ---
-  btnSettings.addEventListener('click', () => {
-    settingsPanel.classList.toggle('hidden');
-  });
-
-  // --- Save API Key ---
-  btnSaveKey.addEventListener('click', () => {
-    const key = inputApiKey.value.trim();
-    if (key) {
-      localStorage.setItem('gemini_api_key', key);
-      apiKeyValue = key;
-      updateKeyStatus('API Key berhasil disimpan!', 'success');
-      setTimeout(() => {
-        settingsPanel.classList.add('hidden');
-      }, 1500);
-    } else {
-      localStorage.removeItem('gemini_api_key');
-      apiKeyValue = '';
-      updateKeyStatus('API Key dihapus dari penyimpanan.', 'error');
-    }
-  });
-
-  function updateKeyStatus(msg, type) {
-    keyStatus.textContent = msg;
-    keyStatus.className = `key-status ${type}`;
-  }
+  // --- API Key Configuration (Private via Env) ---
 
   // --- Suggestion Buttons ---
   btnSuggestions.forEach(btn => {
@@ -166,8 +129,7 @@ document.addEventListener('DOMContentLoaded', () => {
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          claim: claim,
-          apiKey: apiKeyValue
+          claim: claim
         })
       });
 
@@ -367,7 +329,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const response = await fetch('/api/regenerate-assets', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ claim: lastClaim, apiKey: apiKeyValue })
+        body: JSON.stringify({ claim: lastClaim })
       });
 
       if (!response.ok) throw new Error('Gagal membuat variasi aset.');
