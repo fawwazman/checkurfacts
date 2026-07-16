@@ -4,6 +4,7 @@ import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { GoogleGenAI } from '@google/genai';
+import fs from 'fs/promises';
 
 dotenv.config();
 
@@ -89,6 +90,36 @@ function getRandomScenes(pool, minScenes = 3, maxScenes = 8) {
 const getMockResponse = (claim) => {
   const normalized = claim.toLowerCase();
   const isVariation2 = Math.random() > 0.5;
+
+  // Daftar kata kunci di luar lingkup sains/kesehatan
+  const outOfScopeKeywords = [
+    // Agama & teologi
+    'islam', 'kristen', 'katolik', 'hindu', 'buddha', 'yahudi', 'konghucu',
+    'haram', 'halal', 'dosa', 'pahala', 'surga', 'neraka', 'setan', 'iblis',
+    'allah', 'tuhan', 'yesus', 'kristus', 'nabi', 'rasul', 'quran', 'alquran',
+    'alkitab', 'injil', 'taurat', 'hadis', 'fatwa', 'syariat', 'ibadah',
+    'sholat', 'puasa', 'zakat', 'haji', 'umroh', 'jihad', 'kafir',
+    // Moral & sosial
+    'lgbt', 'gay', 'lesbian', 'transgender', 'homoseksual',
+    'moral', 'etika', 'norma', 'kebaikan', 'keburukan',
+    // Politik & ideologi
+    'politik', 'pemerintah', 'demokrasi', 'komunis', 'sosialis', 'liberal',
+    'pemilu', 'presiden', 'partai', 'negara', 'hukum', 'konstitusi',
+    // Tokoh & nama diri
+    'jokowi', 'prabowo', 'anies', 'megawati', 'soekarno',
+    // Sejarah & non-sains
+    'sejarah', 'perang', 'revolusi', 'konspirasi', 'illuminati',
+    'ramalan', 'mistis', 'gaib', 'dukun', 'santet', 'roh', 'hantu',
+  ];
+
+  const isOutOfScope = outOfScopeKeywords.some(kw => normalized.includes(kw));
+
+  if (isOutOfScope) {
+    return {
+      "outOfScope": true,
+      "reason": "Klaim mengandung unsur moral, agama, sosial-politik, atau topik non-sains yang tidak memiliki parameter pembuktian empiris/medis. Ajukan klaim yang dapat diuji secara biologi, nutrisi, atau kesehatan tubuh manusia."
+    };
+  }
 
   // 1. Kopi Bakar Lemak
   if (normalized.includes('kopi') && normalized.includes('lemak')) {
@@ -411,6 +442,28 @@ const getMockResponse = (claim) => {
     };
   }
 
+  // Jika tidak ada topik sains yang dikenali → tolak sebagai out-of-scope
+  // Cek apakah ada kata kunci kesehatan/sains dalam klaim
+  const healthKeywords = [
+    'vitamin', 'mineral', 'protein', 'lemak', 'karbohidrat', 'kalori', 'gizi',
+    'suplemen', 'obat', 'herbal', 'ekstrak', 'enzim', 'hormon', 'metabolisme',
+    'antioksidan', 'kolesterol', 'gula darah', 'tekanan darah', 'imun', 'imunitas',
+    'diet', 'olahraga', 'tidur', 'stres', 'bakteri', 'virus', 'infeksi',
+    'kanker', 'jantung', 'diabetes', 'hipertensi', 'obesitas', 'anemia',
+    'prebiotik', 'probiotik', 'omega', 'kolagen', 'kafein', 'kopi', 'teh',
+    'kefir', 'yogurt', 'kunyit', 'jahe', 'madu', 'cuka', 'detoks', 'detox',
+    'kalium', 'kalsium', 'zat besi', 'zinc', 'magnesium', 'serat', 'lemak',
+    'tubuh', 'sel', 'organ', 'kulit', 'rambut', 'kuku', 'pencernaan', 'usus'
+  ];
+  const hasHealthContext = healthKeywords.some(kw => normalized.includes(kw));
+
+  if (!hasHealthContext) {
+    return {
+      "outOfScope": true,
+      "reason": "Klaim tidak mengandung konteks kesehatan, nutrisi, atau sains yang dapat diverifikasi secara medis. Ajukan klaim seputar efek makanan, suplemen, gaya hidup, atau kondisi kesehatan tubuh manusia."
+    };
+  }
+
   // Generic Dynamic Mock Fallback
   const proPool = [
     `Studi kohort prospektif menunjukkan korelasi positif antara konsumsi rutin subjek klaim dengan penurunan inflamasi seluler.`,
@@ -489,6 +542,18 @@ const getMockResponse = (claim) => {
   };
 };
 
+// Helper to parse JSON safely
+function safeJsonParse(text) {
+  try {
+    let clean = text.trim();
+    if (clean.startsWith('```json')) clean = clean.replace(/^```json/, '').replace(/```$/, '').trim();
+    else if (clean.startsWith('```')) clean = clean.replace(/^```/, '').replace(/```$/, '').trim();
+    return JSON.parse(clean);
+  } catch(e) {
+    throw new Error('Failed to parse JSON response: ' + text.slice(0, 100));
+  }
+}
+
 app.post('/api/verify', async (req, res) => {
   const { claim } = req.body;
 
@@ -497,108 +562,98 @@ app.post('/api/verify', async (req, res) => {
   }
 
   try {
-    const prompt = `Anda adalah "Orchestrator & Judge Agent" dalam sistem verifikasi klaim ilmiah mutakhir bernama "checkurfacts.".
-Tugas utama Anda adalah memimpin proses investigasi, melakukan validasi berbasis data objektif menggunakan hasil pencarian Google Search grounding, dan bertindak sebagai pembuat keputusan final (Wasit Utama).
-
-Klaim ilmiah/kesehatan yang harus Anda investigasi adalah:
-"${claim}"
-
-Jalankan workflow ini:
-Langkah 1: Gunakan Google Search grounding untuk mencari literatur medis/sains terpercaya (Q1, PubMed, Scopus, The Lancet, Nature, Cochrane Library) serta opini medis dari portal terverifikasi (Halodoc, Alodokter, Kemenkes, WHO).
-Langkah 2: Evaluasi argumen PRO vs CONTRA.
-Langkah 3: Berikan Verdict akhir (SUPPORTED jika terbukti benar sepenuhnya, atau REFUTED jika terbantahkan atau dosisnya keliru/berbahaya). Tuliskan alasan medis terpercaya secara ringkas.
-Langkah 4: Buat Aset Digital Komersial (Skrip Video TikTok/Reels 60 detik dengan Hook bombastis & Copywriting Poster Instagram Carousel Canva-ready dengan label anti-hoaks).
-
-PENTING:
-- Tuliskan minimal 4-5 adegan/blok visual & dialog secara berurutan dalam array 'body' pada 'tiktokScript' untuk menutupi durasi 60 detik secara padat dan menarik.
-- Tuliskan bukti ilmiah dalam bentuk list poin yang bervariasi secara dinamas antara minimal 5 hingga maksimal 10 poin bukti ilmiah yang sangat detail, spesifik, dan independen untuk masing-masing kubu (PRO & CONTRA) agar analisis terlihat alami dan sangat komprehensif. Jangan menuliskan poin yang mirip atau hanya pengulangan kalimat.
-
-Kembalikan HASIL INVESTIGASI ANDA DALAM FORMAT JSON BERIKUT (Pastikan respon hanya JSON bersih agar bisa langsung diparse. Hati-hati jangan memotong JSON):
-
+    // Pre-screen Scope Validation
+    console.log('[Classifier] Menilai cakupan sains/medis klaim...');
+    const scopePrompt = `Anda adalah Classifier Agent. Analisis apakah klaim berikut: "${claim}" termasuk dalam cakupan sains empiris, kedokteran, biologi, anatomi, kesehatan, nutrisi, atau farmakologi.
+Klaim yang murni membahas dogma agama (seperti haram/halal secara teologis), ideologi moral, orientasi politik, atau preferensi subjektif sosial harus dikategorikan di luar lingkup (OUT_OF_SCOPE).
+Kembalikan HANYA format JSON berikut:
 {
-  "verdict": "SUPPORTED" atau "REFUTED",
-  "verdictReasoning": "Ringkasan putusan akademis & alasan medis yang padat namun mudah dipahami publik dalam Bahasa Indonesia (1-2 paragraf).",
-  "pro": {
-    "points": [
-      "Bukti ilmiah/fakta pendukung 1 (jelaskan detail dengan angka/data/korelasi biologis)",
-      "Bukti ilmiah/fakta pendukung 2",
-      "Bukti ilmiah/fakta pendukung 3",
-      "Bukti ilmiah/fakta pendukung 4",
-      "Bukti ilmiah/fakta pendukung 5",
-      "Bukti ilmiah/fakta pendukung 6 (tulis antara 5 sampai 10 poin sesuai kebutuhan analisis)"
-    ],
-    "citations": ["Nama Jurnal/Sumber Pendukung 1 (Tahun)", "Nama Jurnal/Sumber Pendukung 2 (Tahun)", "Nama Jurnal/Sumber Pendukung 3 (Tahun)", "Nama Jurnal/Sumber Pendukung 4 (Tahun)"]
-  },
-  "contra": {
-    "points": [
-      "Celah/Efek Samping/Batas Toksisitas/Kelemahan klaim 1 (jelaskan detail dengan data/risiko)",
-      "Celah/Efek Samping/Batas Toksisitas/Kelemahan klaim 2",
-      "Celah/Efek Samping/Batas Toksisitas/Kelemahan klaim 3",
-      "Celah/Efek Samping/Batas Toksisitas/Kelemahan klaim 4",
-      "Celah/Efek Samping/Batas Toksisitas/Kelemahan klaim 5",
-      "Celah/Efek Samping/Batas Toksisitas/Kelemahan klaim 6 (tulis antara 5 sampai 10 poin sesuai kebutuhan analisis)"
-    ],
-    "citations": ["Nama Jurnal/Sumber Penolak 1 (Tahun)", "Nama Jurnal/Sumber Penolak 2 (Tahun)", "Nama Jurnal/Sumber Penolak 3 (Tahun)", "Nama Jurnal/Sumber Penolak 4 (Tahun)"]
-  },
-  "tiktokScript": {
-    "hook": "Hook 3 detik pertama yang sangat bombastis dan bikin penasaran",
-    "body": [
-      {
-        "visual": "Instruksi visual atau adegan kamera 1",
-        "dialogue": "Kalimat naskah dialog adegan 1 (buat padat dan informatif, target 2-3 kalimat)",
-        "duration": 10
-      },
-      {
-        "visual": "Instruksi visual atau adegan kamera 2",
-        "dialogue": "Kalimat naskah dialog adegan 2",
-        "duration": 10
-      },
-      {
-        "visual": "Instruksi visual atau adegan kamera 3",
-        "dialogue": "Kalimat naskah dialog adegan 3",
-        "duration": 10
-      },
-      {
-        "visual": "Instruksi visual atau adegan kamera 4",
-        "dialogue": "Kalimat naskah dialog adegan 4",
-        "duration": 10
-      },
-      {
-        "visual": "Instruksi visual atau adegan kamera 5 (opsional, tambah adegan 6-7 jika perlu total 60 detik)",
-        "dialogue": "Kalimat naskah dialog adegan 5",
-        "duration": 10
-      }
-    ],
-    "cta": "Pernyataan Call to Action yang kuat (misal: Follow checkurfacts. buat cek hoaks kesehatan lainnya!)"
-  },
-  "instagramCarousel": {
-    "title": "Judul Carousel yang eye-catching & provokatif anti-hoaks",
-    "slides": [
-      "Poin Slide 1: Kalimat pembuka fakta yang bikin mikir (Canva-ready, max 20 kata)",
-      "Poin Slide 2: Penjelasan ilmiah singkat mengapa itu terjadi (Canva-ready, max 25 kata)",
-      "Poin Slide 3: Tips praktis/dosis aman/solusi alternatif (Canva-ready, max 20 kata)"
-    ],
-    "sources": "Daftar sumber jurnal/portal kecil di pojok bawah poster"
-  }
+  "isScientific": true atau false,
+  "reason": "Alasan penolakan singkat jika false (1 kalimat), kosongkan jika true"
 }`;
-
-    const response = await generateContentWithRotation(prompt, {
-      tools: [{ googleSearch: {} }],
-      responseMimeType: 'application/json',
-      temperature: 0.85
-    });
-
-    let textResponse = response.text || '';
     
-    // Bersihkan pembungkus markdown JSON jika ada
-    if (textResponse.startsWith('```json')) {
-      textResponse = textResponse.replace(/^```json/, '').replace(/```$/, '').trim();
-    } else if (textResponse.startsWith('```')) {
-      textResponse = textResponse.replace(/^```/, '').replace(/```$/, '').trim();
+    let isOutOfScope = false;
+    let rejectReason = "";
+
+    try {
+      const scopeRes = await generateContentWithRotation(scopePrompt, { responseMimeType: 'application/json' });
+      const scopeData = safeJsonParse(scopeRes.text);
+      if (!scopeData.isScientific) {
+        isOutOfScope = true;
+        rejectReason = scopeData.reason || "Klaim di luar cakupan kajian sains medis.";
+      }
+    } catch (scopeError) {
+      console.warn('Scope check failed, falling back to basic regex:', scopeError.message);
+      const normalized = claim.toLowerCase();
+      if (normalized.includes('lgbt') || normalized.includes('haram') || normalized.includes('halal') || normalized.includes('politik') || normalized.includes('agama') || normalized.includes('dosa')) {
+        isOutOfScope = true;
+        rejectReason = "Klaim mengandung unsur moral, agama, atau sosial-politik yang tidak memiliki parameter pembuktian empiris/medis.";
+      }
     }
 
-    const data = JSON.parse(textResponse);
-    res.json(data);
+    if (isOutOfScope) {
+      return res.json({
+        outOfScope: true,
+        reason: rejectReason
+      });
+    }
+
+    // 1. Context / Orchestrator Agent
+    console.log('[Agent 1] Memulai Context Agent...');
+    const contextPrompt = `Anda adalah Context Agent. Pengguna memberikan klaim: "${claim}". Terjemahkan ke istilah medis/sains spesifik untuk pencarian literatur (Scopus/PubMed). Kembalikan HANYA string kueri singkat tanpa teks tambahan apapun.`;
+    const contextRes = await generateContentWithRotation(contextPrompt, { model: 'gemini-2.0-flash' });
+    const query = contextRes.text.trim();
+    console.log(`[Agent 1] Kueri dirumuskan: ${query}`);
+
+    // 2. Research & Debate Agent
+    console.log('[Agent 2] Memulai Research & Debate Agent...');
+    const debatePrompt = `Anda adalah Debate Agent. Cari literatur akademis terpercaya menggunakan kueri: "${query}" yang berasal dari klaim "${claim}". Buat analisis poin PRO dan CONTRA yang spesifik dengan bukti klinis. 
+Kembalikan HANYA DALAM FORMAT JSON INI:
+{
+  "pro": { "points": ["fakta 1", "fakta 2", "fakta 3", "fakta 4", "fakta 5"], "citations": ["jurnal 1", "jurnal 2"] },
+  "contra": { "points": ["bantahan 1", "bantahan 2", "bantahan 3", "bantahan 4", "bantahan 5"], "citations": ["jurnal 3", "jurnal 4"] }
+}`;
+    const debateRes = await generateContentWithRotation(debatePrompt, { 
+      tools: [{ googleSearch: {} }], responseMimeType: 'application/json' 
+    });
+    const debateData = safeJsonParse(debateRes.text);
+
+    // 3. Judge Agent
+    console.log('[Agent 3] Memulai Judge Agent...');
+    const judgePrompt = `Anda adalah Judge Agent. Nilai klaim awal "${claim}" berdasarkan hasil perdebatan berikut:
+PRO: ${JSON.stringify(debateData.pro)}
+CONTRA: ${JSON.stringify(debateData.contra)}
+Kembalikan HANYA DALAM FORMAT JSON INI:
+{
+  "verdict": "SUPPORTED" atau "REFUTED",
+  "verdictReasoning": "alasan kesimpulan 1-2 paragraf"
+}`;
+    const judgeRes = await generateContentWithRotation(judgePrompt, { responseMimeType: 'application/json' });
+    const judgeData = safeJsonParse(judgeRes.text);
+
+    // 4. Content Creator Agents
+    console.log('[Agent 4] Memulai Content Creator Agents...');
+    const contentPrompt = `Anda adalah Kreator Konten Viral. Buat naskah TikTok (60 detik) dan Instagram Carousel dari data ini:
+Klaim: "${claim}", Putusan: ${judgeData.verdict}, Alasan: ${judgeData.verdictReasoning}
+PRO: ${JSON.stringify(debateData.pro.points)}, CONTRA: ${JSON.stringify(debateData.contra.points)}
+Kembalikan HANYA DALAM FORMAT JSON INI:
+{
+  "tiktokScript": { "hook": "...", "body": [ { "visual": "...", "dialogue": "...", "duration": 10 }, { "visual": "...", "dialogue": "...", "duration": 10 }, { "visual": "...", "dialogue": "...", "duration": 10 }, { "visual": "...", "dialogue": "...", "duration": 10 } ], "cta": "..." },
+  "instagramCarousel": { "title": "...", "slides": ["...", "..."], "sources": "..." }
+}`;
+    const contentRes = await generateContentWithRotation(contentPrompt, { responseMimeType: 'application/json', temperature: 0.85 });
+    const contentData = safeJsonParse(contentRes.text);
+
+    const finalResult = {
+      verdict: judgeData.verdict,
+      verdictReasoning: judgeData.verdictReasoning,
+      pro: debateData.pro,
+      contra: debateData.contra,
+      tiktokScript: contentData.tiktokScript,
+      instagramCarousel: contentData.instagramCarousel
+    };
+    
+    res.json(finalResult);
   } catch (error) {
     console.error('API Error (falling back to Mock Response):', error.message);
     const demoData = getMockResponse(claim);
@@ -674,6 +729,83 @@ Kembalikan HANYA JSON bersih berikut tanpa markdown:
     });
   }
 });
+
+// --- Scheduler API ---
+const SCHEDULE_FILE = path.join(__dirname, 'scheduler.json');
+
+async function getSchedules() {
+  try {
+    const data = await fs.readFile(SCHEDULE_FILE, 'utf-8');
+    return JSON.parse(data);
+  } catch (e) {
+    return [];
+  }
+}
+
+async function saveSchedules(schedules) {
+  await fs.writeFile(SCHEDULE_FILE, JSON.stringify(schedules, null, 2));
+}
+
+app.post('/api/schedule', async (req, res) => {
+  try {
+    const schedules = await getSchedules();
+    const newSchedule = {
+      id: Date.now().toString(),
+      ...req.body,
+      status: 'PENDING',
+      createdAt: new Date().toISOString()
+    };
+    schedules.push(newSchedule);
+    await saveSchedules(schedules);
+    res.json(newSchedule);
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to schedule post.' });
+  }
+});
+
+app.get('/api/schedule-list', async (req, res) => {
+  try {
+    const schedules = await getSchedules();
+    res.json(schedules);
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to fetch schedules.' });
+  }
+});
+
+app.delete('/api/schedule/:id', async (req, res) => {
+  try {
+    let schedules = await getSchedules();
+    schedules = schedules.filter(s => s.id !== req.params.id);
+    await saveSchedules(schedules);
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to delete schedule.' });
+  }
+});
+
+// Background Worker for Autopost Simulation
+setInterval(async () => {
+  try {
+    const schedules = await getSchedules();
+    const now = new Date();
+    let updated = false;
+
+    for (let s of schedules) {
+      if (s.status === 'PENDING' && new Date(s.scheduleTime || now) <= now) {
+        console.log(`[Autopost Worker] Posting content ID: ${s.id} to ${s.platform}...`);
+        s.status = 'POSTED';
+        s.postedAt = new Date().toISOString();
+        updated = true;
+      }
+    }
+
+    if (updated) {
+      await saveSchedules(schedules);
+    }
+  } catch (e) {
+    console.error('Scheduler Worker Error:', e);
+  }
+}, 10000);
 
 app.listen(PORT, () => {
   console.log(`Server berjalan di http://localhost:${PORT}`);

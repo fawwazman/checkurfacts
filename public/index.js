@@ -1,491 +1,635 @@
 document.addEventListener('DOMContentLoaded', () => {
-  // --- DOM Elements ---
+  // Navigation Logic
+  const navItems = document.querySelectorAll('.nav-item');
+  const viewSections = document.querySelectorAll('.view-section');
 
-  const inputClaim = document.getElementById('input-claim');
-  const btnVerify = document.getElementById('btn-verify');
-  const btnSuggestions = document.querySelectorAll('.btn-suggestion');
-
-  const loadingCard = document.getElementById('loading-card');
-  const errorCard = document.getElementById('error-card');
-  const errorTitle = document.getElementById('error-title');
-  const errorMessage = document.getElementById('error-message');
-  
-  const resultsDashboard = document.getElementById('results-dashboard');
-  const verdictBanner = document.getElementById('verdict-banner');
-  const verdictIcon = document.getElementById('verdict-icon');
-  const verdictBadge = document.getElementById('verdict-badge');
-  const verdictSummaryTitle = document.getElementById('verdict-summary-title');
-  const verdictReasoning = document.getElementById('verdict-reasoning');
-  const btnRegenerate = document.getElementById('btn-regenerate');
-
-  const proPointsList = document.getElementById('pro-points');
-  const proCitationsList = document.getElementById('pro-citations');
-  const contraPointsList = document.getElementById('contra-points');
-  const contraCitationsList = document.getElementById('contra-citations');
-
-  const tiktokHook = document.getElementById('tiktok-hook');
-  const tiktokBodyContainer = document.getElementById('tiktok-body-container');
-  const tiktokCta = document.getElementById('tiktok-cta');
-  const btnCopyTiktok = document.getElementById('btn-copy-tiktok');
-
-  const instaTitle = document.getElementById('insta-title');
-  const instaSlide1 = document.getElementById('insta-slide-1');
-  const instaSlide2 = document.getElementById('insta-slide-2');
-  const instaSlide3 = document.getElementById('insta-slide-3');
-  const instaSources = document.getElementById('insta-sources');
-  const btnCopyInstagram = document.getElementById('btn-copy-instagram');
-  const btnRegenerateAssets = document.getElementById('btn-regenerate-assets');
-  const assetsCard = document.querySelector('.assets-card');
-
-  let lastClaim = ''; // track last searched claim for asset regeneration
-
-  // --- API Key Configuration (Private via Env) ---
-
-  // --- Suggestion Buttons ---
-  btnSuggestions.forEach(btn => {
-    btn.addEventListener('click', () => {
-      const claimText = btn.getAttribute('data-claim');
-      if (claimText) {
-        inputClaim.value = claimText;
+  navItems.forEach(item => {
+    item.addEventListener('click', () => {
+      navItems.forEach(n => n.classList.remove('active'));
+      item.classList.add('active');
+      const targetId = item.getAttribute('data-target');
+      
+      viewSections.forEach(section => {
+        if(section.id === targetId) {
+          section.classList.remove('hidden');
+          section.classList.add('active');
+        } else {
+          section.classList.add('hidden');
+          section.classList.remove('active');
+        }
+      });
+      
+      if (targetId === 'view-scheduler') {
+        loadScheduler();
       }
     });
   });
 
-  // --- TAB NAVIGATION (TikTok vs Instagram) ---
+  // Suggestion Buttons
+  document.querySelectorAll('.btn-suggestion').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.getElementById('input-claim').value = btn.getAttribute('data-claim');
+    });
+  });
+
+  // Tabs Logic
   const tabBtns = document.querySelectorAll('.tab-btn');
-  const tabContents = document.querySelectorAll('.tab-content');
+  const contentPanels = document.querySelectorAll('.content-panel');
 
   tabBtns.forEach(btn => {
     btn.addEventListener('click', () => {
-      const tabId = btn.getAttribute('data-tab');
-      
-      tabBtns.forEach(b => b.classList.remove('active'));
-      tabContents.forEach(c => c.classList.remove('active'));
-
+      tabBtns.forEach(t => t.classList.remove('active'));
       btn.classList.add('active');
-      document.getElementById(tabId).classList.add('active');
+      const targetId = 'content-' + btn.getAttribute('data-tab');
+      
+      contentPanels.forEach(panel => {
+        if(panel.id === targetId) {
+          panel.classList.remove('hidden');
+          panel.classList.add('active');
+        } else {
+          panel.classList.add('hidden');
+          panel.classList.remove('active');
+        }
+      });
     });
   });
 
-  // --- INSTAGRAM SLIDER CONTROL ---
+  // Verification State
+  let lastResult = null;
   let currentSlideIndex = 0;
-  const slides = document.querySelectorAll('.insta-slide');
-  const dots = document.querySelectorAll('.dot');
-  const btnPrevSlide = document.getElementById('btn-prev-slide');
-  const btnNextSlide = document.getElementById('btn-next-slide');
+  let instagramSlides = [];
+  let instagramTitle = "";
+  let instagramSources = "";
 
-  function showSlide(index) {
-    if (index < 0) index = slides.length - 1;
-    if (index >= slides.length) index = 0;
-    
-    currentSlideIndex = index;
-
-    slides.forEach(slide => slide.classList.remove('active'));
-    dots.forEach(dot => dot.classList.remove('active'));
-
-    slides[currentSlideIndex].classList.add('active');
-    dots[currentSlideIndex].classList.add('active');
-  }
-
-  btnPrevSlide.addEventListener('click', () => showSlide(currentSlideIndex - 1));
-  btnNextSlide.addEventListener('click', () => showSlide(currentSlideIndex + 1));
-
-  // --- VERIFY ACTION ---
-  let stepTimer = null;
+  // Verify Claim Logic
+  const btnVerify = document.getElementById('btn-verify');
   btnVerify.addEventListener('click', async () => {
-    const claim = inputClaim.value.trim();
-    if (!claim) {
-      alert('Masukkan klaim ilmiah terlebih dahulu.');
-      return;
-    }
+    const claim = document.getElementById('input-claim').value.trim();
+    if (!claim) return alert('Klaim tidak boleh kosong!');
 
-    // Reset Panels State
-    errorCard.classList.add('hidden');
-    resultsDashboard.classList.add('hidden');
-    loadingCard.classList.remove('hidden');
+    // UI Updates
+    document.getElementById('loading-card').classList.remove('hidden');
+    document.getElementById('results-dashboard').classList.add('hidden');
+    
+    // Switch to logs momentarily to show process
+    document.querySelector('[data-target="view-logs"]').click();
+    
+    const consoleEl = document.getElementById('log-console');
+    consoleEl.innerHTML = `<div class="log-entry system">> Starting investigation for: "${claim}"</div>`;
 
-    // Reset Loading Step Classes
-    const stepItems = document.querySelectorAll('.step-item');
-    stepItems.forEach(item => {
-      item.classList.remove('active', 'done');
-    });
+    const addLog = (msg, cls) => {
+      consoleEl.innerHTML += `<div class="log-entry ${cls}">${msg}</div>`;
+      consoleEl.scrollTop = consoleEl.scrollHeight;
+    };
 
-    // Start loading steps simulation
-    let currentStep = 1;
-    setActiveStep(1);
+    const logsToPrint = [
+      { text: '> [Agent 1] Context / Orchestrator Agent initializing...', class: 'agent1' },
+      { text: '> [Agent 1] Formulating search queries...', class: 'agent1' },
+      { text: '> [Agent 2] Research & Debate Agent searching PubMed/Scopus...', class: 'agent2' },
+      { text: '> [Agent 2] Extracting PRO & CONTRA arguments...', class: 'agent2' },
+      { text: '> [Agent 3] Judge Agent evaluating evidence...', class: 'agent3' },
+      { text: '> [Agent 4] Content Creator Agents generating scripts...', class: 'agent4' }
+    ];
 
-    stepTimer = setInterval(() => {
-      if (currentStep < 4) {
-        setDoneStep(currentStep);
-        currentStep++;
-        setActiveStep(currentStep);
+    const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+    let forceComplete = false;
+
+    const runLogs = async () => {
+      for (let i = 0; i < logsToPrint.length; i++) {
+        if (forceComplete) {
+          // Print all remaining logs instantly
+          for (let j = i; j < logsToPrint.length; j++) {
+            addLog(logsToPrint[j].text, logsToPrint[j].class);
+          }
+          break;
+        }
+        addLog(logsToPrint[i].text, logsToPrint[i].class);
+        // Wait up to 1.5 seconds between logs, checking for forceComplete
+        for (let t = 0; t < 15; t++) {
+          if (forceComplete) break;
+          await sleep(100);
+        }
       }
-    }, 3000);
+    };
+
+    const logPromise = runLogs();
 
     try {
       const response = await fetch('/api/verify', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          claim: claim
-        })
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ claim })
       });
+      const data = await response.json();
+      
+      if (data.error) throw new Error(data.error);
 
-      const result = await response.json();
+      // Force remaining logs to complete instantly
+      forceComplete = true;
+      await logPromise;
 
-      if (!response.ok) {
-        throw new Error(result.error || 'Terjadi kesalahan sistem.');
-      }
-
-      // Fast forward loading animation
-      clearInterval(stepTimer);
-      stepItems.forEach(item => {
-        item.classList.remove('active');
-        item.classList.add('done');
-      });
-
+      addLog('> ALL AGENTS COMPLETED SUCCESSFULLY.', 'system');
+      lastResult = data;
+      lastResult.claim = claim;
+      renderResults(data);
+      
+      // Go back to dashboard view after showing success log briefly
       setTimeout(() => {
-        loadingCard.classList.add('hidden');
-        renderResults(result);
-        updateSuggestions(claim);
-      }, 800);
-
+        document.querySelector('[data-target="view-dashboard"]').click();
+      }, 1000);
+      
     } catch (err) {
-      clearInterval(stepTimer);
-      loadingCard.classList.add('hidden');
-      errorCard.classList.remove('hidden');
-      errorTitle.textContent = 'Verifikasi Gagal';
-      errorMessage.textContent = err.message;
+      forceComplete = true;
+      await logPromise;
+      addLog(`> ERROR: ${err.message}`, 'system');
+      alert('Terjadi kesalahan: ' + err.message);
+    } finally {
+      document.getElementById('loading-card').classList.add('hidden');
     }
   });
 
-  function setActiveStep(stepNum) {
-    const el = document.getElementById(`step-${stepNum}`);
-    if (el) el.classList.add('active');
-  }
-
-  function setDoneStep(stepNum) {
-    const el = document.getElementById(`step-${stepNum}`);
-    if (el) {
-      el.classList.remove('active');
-      el.classList.add('done');
-    }
-  }
-
-  // --- RENDER RESULTS ---
-  let lastResultData = null; // Store for copying purposes
-
-  function renderAssets(data) {
-    // 4. TikTok Script Tab
-    tiktokHook.textContent = `"${data.tiktokScript.hook}"`;
-    tiktokCta.textContent = `"${data.tiktokScript.cta}"`;
-    tiktokBodyContainer.innerHTML = '';
-
-    if (data.tiktokScript && data.tiktokScript.body) {
-      let totalDuration = 3;
-
-      data.tiktokScript.body.forEach((block, index) => {
-        const div = document.createElement('div');
-        div.className = 'script-block';
-
-        const sceneHeader = document.createElement('div');
-        sceneHeader.className = 'scene-header';
-
-        const sceneNum = document.createElement('span');
-        sceneNum.className = 'scene-num';
-        sceneNum.textContent = `Scene ${index + 1}`;
-
-        const words = block.dialogue ? block.dialogue.split(/\s+/).length : 10;
-        const sceneDuration = block.duration || Math.max(5, Math.round(words / 2.5));
-        totalDuration += sceneDuration;
-
-        const sceneDur = document.createElement('span');
-        sceneDur.className = 'scene-duration';
-        sceneDur.innerHTML = `<i class="fa-solid fa-clock"></i> ~${sceneDuration} detik`;
-
-        sceneHeader.appendChild(sceneNum);
-        sceneHeader.appendChild(sceneDur);
-
-        const visual = document.createElement('p');
-        visual.className = 'visual-instruction';
-        visual.textContent = `[Visual: ${block.visual}]`;
-
-        const dialogue = document.createElement('p');
-        dialogue.className = 'dialogue-line';
-        dialogue.textContent = block.dialogue;
-
-        div.appendChild(sceneHeader);
-        div.appendChild(visual);
-        div.appendChild(dialogue);
-        tiktokBodyContainer.appendChild(div);
-      });
-
-      totalDuration += 5;
-
-      const durationBadge = document.querySelector('.duration-badge');
-      if (durationBadge) {
-        durationBadge.innerHTML = `<i class="fa-solid fa-clock"></i> Estimasi: ~${totalDuration} Detik`;
-      }
-    }
-
-    // 5. Instagram Carousel Tab
-    instaTitle.textContent = data.instagramCarousel.title;
-
-    if (data.instagramCarousel.slides && data.instagramCarousel.slides.length >= 3) {
-      instaSlide1.textContent = data.instagramCarousel.slides[0];
-      instaSlide2.textContent = data.instagramCarousel.slides[1];
-      instaSlide3.textContent = data.instagramCarousel.slides[2];
-    } else {
-      instaSlide1.textContent = 'Slide 1 data bermasalah.';
-      instaSlide2.textContent = 'Slide 2 data bermasalah.';
-      instaSlide3.textContent = 'Slide 3 data bermasalah.';
-    }
-
-    if (Array.isArray(data.instagramCarousel.sources)) {
-      instaSources.textContent = `Sumber: ${data.instagramCarousel.sources.join(', ')}`;
-    } else {
-      instaSources.textContent = `Sumber: ${data.instagramCarousel.sources || 'Jurnal Terakreditasi Q1'}`;
-    }
-
-    showSlide(0);
-  }
-  
-  function renderResults(data) {
-    lastResultData = data;
-    lastClaim = inputClaim.value.trim();
-    resultsDashboard.classList.remove('hidden');
-
-    // 1. Verdict Banner
-    const isSupported = data.verdict === 'SUPPORTED';
-    verdictBanner.className = `verdict-banner ${isSupported ? 'supported' : 'refuted'}`;
-    verdictBadge.textContent = data.verdict;
-    verdictSummaryTitle.textContent = isSupported ? 'Klaim Terbukti Secara Ilmiah' : 'Klaim Terbantahkan / Dosis Keliru';
-    verdictIcon.className = isSupported ? 'fa-solid fa-circle-check' : 'fa-solid fa-circle-xmark';
-    verdictReasoning.textContent = data.verdictReasoning;
-
-    // 2. PRO points
-    proPointsList.innerHTML = '';
-    if (data.pro && data.pro.points) {
-      data.pro.points.forEach(point => {
-        const li = document.createElement('li');
-        li.textContent = point;
-        proPointsList.appendChild(li);
-      });
-    } else {
-      proPointsList.innerHTML = '<li>Tidak ada bukti pendukung yang signifikan ditemukan.</li>';
-    }
-
-    // PRO Citations
-    proCitationsList.innerHTML = '';
-    if (data.pro && data.pro.citations) {
-      data.pro.citations.forEach(cit => {
-        const li = document.createElement('li');
-        li.textContent = cit;
-        proCitationsList.appendChild(li);
-      });
-    }
-
-    // 3. CONTRA points
-    contraPointsList.innerHTML = '';
-    if (data.contra && data.contra.points) {
-      data.contra.points.forEach(point => {
-        const li = document.createElement('li');
-        li.textContent = point;
-        contraPointsList.appendChild(li);
-      });
-    } else {
-      contraPointsList.innerHTML = '<li>Tidak ada batasan atau celah kritis yang terdeteksi.</li>';
-    }
-
-    // CONTRA Citations
-    contraCitationsList.innerHTML = '';
-    if (data.contra && data.contra.citations) {
-      data.contra.citations.forEach(cit => {
-        const li = document.createElement('li');
-        li.textContent = cit;
-        contraCitationsList.appendChild(li);
-      });
-    }
-
-    renderAssets(data);
+  function renderTikTokStoryboard(script) {
+    const container = document.getElementById('tiktok-script-output');
+    container.innerHTML = '';
     
-    // Smooth scroll to results
-    resultsDashboard.scrollIntoView({ behavior: 'smooth' });
+    if (!script) {
+      container.innerHTML = '<p class="text-secondary">No script data available.</p>';
+      return;
+    }
+
+    let html = `
+      <div class="storyboard-container">
+        <!-- Hook Section -->
+        <div class="storyboard-hook">
+          <span class="badge-hook"><i class="fa-solid fa-fire"></i> HOOK (0-3s)</span>
+          <div class="hook-text">"${script.hook}"</div>
+        </div>
+        
+        <!-- Scenes Section -->
+        <div class="storyboard-scenes">
+    `;
+
+    if (script.body && Array.isArray(script.body)) {
+      script.body.forEach((scene, index) => {
+        html += `
+          <div class="storyboard-scene-card">
+            <div class="scene-header">
+              <span class="scene-number">Scene ${index + 1}</span>
+              <span class="scene-duration"><i class="fa-regular fa-clock"></i> ${scene.duration || 10}s</span>
+            </div>
+            <div class="scene-content">
+              <div class="scene-visual">
+                <div class="scene-label"><i class="fa-solid fa-video"></i> VISUAL CUE</div>
+                <p>${scene.visual}</p>
+              </div>
+              <div class="scene-dialogue">
+                <div class="scene-label"><i class="fa-solid fa-volume-high"></i> VOICE / DIALOGUE</div>
+                <p>"${scene.dialogue}"</p>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    html += `
+        </div>
+        
+        <!-- CTA Section -->
+        <div class="storyboard-cta">
+          <span class="badge-cta"><i class="fa-solid fa-bullhorn"></i> CALL TO ACTION</span>
+          <div class="cta-text">${script.cta}</div>
+        </div>
+      </div>
+    `;
+
+    container.innerHTML = html;
   }
 
-  // --- BUAT VARIASI ASET ---
-  btnRegenerateAssets.addEventListener('click', async () => {
-    if (!lastClaim) return;
+  function renderInstagramCarousel(carousel) {
+    const container = document.getElementById('instagram-script-output');
+    container.innerHTML = '';
+    
+    if (!carousel || !carousel.slides || !carousel.slides.length) {
+      container.innerHTML = '<p class="text-secondary">No carousel data available.</p>';
+      return;
+    }
 
-    // UI: loading state
-    btnRegenerateAssets.disabled = true;
-    btnRegenerateAssets.classList.add('spinning');
-    btnRegenerateAssets.querySelector('span').textContent = 'Membuat Variasi...';
-    if (assetsCard) assetsCard.classList.add('regenerating');
+    instagramSlides = carousel.slides;
+    instagramTitle = carousel.title || "CHECKURFACTS INVESTIGATION";
+    instagramSources = carousel.sources || "checkurfacts. verified sources";
+    currentSlideIndex = 0;
+
+    let html = `
+      <div class="instagram-simulator-wrapper">
+        <!-- Interactive Preview -->
+        <div class="ig-mock-phone">
+          <!-- Mock Header -->
+          <div class="ig-header">
+            <div class="ig-user-info">
+              <div class="ig-avatar"><i class="fa-solid fa-scale-balanced"></i></div>
+              <span class="ig-username">checkurfacts.</span>
+            </div>
+            <i class="fa-solid fa-ellipsis"></i>
+          </div>
+          
+          <!-- Slide Slideboard -->
+          <div class="ig-slide-viewport">
+            <div class="ig-slide-card" id="ig-slide-card-element">
+              <!-- Slide Header -->
+              <div class="ig-slide-title" id="ig-slide-title-element"></div>
+              <!-- Slide Body -->
+              <div class="ig-slide-body" id="ig-slide-body-element"></div>
+              <!-- Slide Footer branding -->
+              <div class="ig-slide-footer">
+                <span class="ig-watermark">checkurfacts.</span>
+                <span class="ig-slide-counter" id="ig-slide-counter-element"></span>
+              </div>
+            </div>
+            
+            <!-- Arrows -->
+            <button class="ig-nav-btn prev" id="btn-ig-prev"><i class="fa-solid fa-chevron-left"></i></button>
+            <button class="ig-nav-btn next" id="btn-ig-next"><i class="fa-solid fa-chevron-right"></i></button>
+          </div>
+          
+          <!-- Mock Interactions -->
+          <div class="ig-actions-row">
+            <div class="ig-left-actions">
+              <i class="fa-regular fa-heart"></i>
+              <i class="fa-regular fa-comment"></i>
+              <i class="fa-regular fa-paper-plane"></i>
+            </div>
+            <!-- Slide dots indicator -->
+            <div class="ig-dots-indicator" id="ig-dots-container"></div>
+            <i class="fa-regular fa-bookmark"></i>
+          </div>
+        </div>
+
+        <!-- Sources Section -->
+        <div class="ig-sources-box">
+          <strong><i class="fa-solid fa-book-open"></i> Sources:</strong> <span class="ig-sources-text">${instagramSources}</span>
+        </div>
+
+        <!-- Thumbnail Grid -->
+        <div class="ig-thumbnail-grid-title"><i class="fa-solid fa-grip"></i> Slide Overview</div>
+        <div class="ig-thumbnail-grid">
+    `;
+
+    instagramSlides.forEach((slide, idx) => {
+      html += `
+          <div class="ig-grid-card" data-slide-index="${idx}">
+            <div class="ig-grid-header">Slide ${idx + 1}</div>
+            <div class="ig-grid-body">${slide}</div>
+          </div>
+      `;
+    });
+
+    html += `
+        </div>
+      </div>
+    `;
+
+    container.innerHTML = html;
+
+    // Attach listeners
+    document.getElementById('btn-ig-prev').addEventListener('click', () => navigateSlide(-1));
+    document.getElementById('btn-ig-next').addEventListener('click', () => navigateSlide(1));
+    
+    // Grid click listener
+    container.querySelectorAll('.ig-grid-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const idx = parseInt(card.getAttribute('data-slide-index'), 10);
+        jumpToSlide(idx);
+      });
+    });
+
+    updateSlideUI();
+  }
+
+  function jumpToSlide(idx) {
+    if (idx >= 0 && idx < instagramSlides.length) {
+      currentSlideIndex = idx;
+      updateSlideUI();
+    }
+  }
+
+  function navigateSlide(direction) {
+    currentSlideIndex += direction;
+    if (currentSlideIndex < 0) currentSlideIndex = instagramSlides.length - 1;
+    if (currentSlideIndex >= instagramSlides.length) currentSlideIndex = 0;
+    updateSlideUI();
+  }
+
+  function updateSlideUI() {
+    const card = document.getElementById('ig-slide-card-element');
+    const titleEl = document.getElementById('ig-slide-title-element');
+    const bodyEl = document.getElementById('ig-slide-body-element');
+    const counterEl = document.getElementById('ig-slide-counter-element');
+    const dotsContainer = document.getElementById('ig-dots-container');
+
+    if (!card || !instagramSlides.length) return;
+
+    // Set content
+    titleEl.textContent = instagramTitle;
+    
+    // Choose cover image based on claim topic
+    let imgName = 'default.png';
+    const claimLower = (lastResult?.claim || "").toLowerCase();
+    if (claimLower.includes('kopi') || claimLower.includes('kafein')) {
+      imgName = 'coffee.png';
+    } else if (claimLower.includes('kolagen') || claimLower.includes('keriput')) {
+      imgName = 'collagen.png';
+    } else if (claimLower.includes('seledri') || claimLower.includes('detoks')) {
+      imgName = 'detox.png';
+    }
+
+    if (currentSlideIndex === 0) {
+      card.style.background = `linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.85)), url('/assets/${imgName}') center/cover no-repeat`;
+      bodyEl.innerHTML = `
+        <div class="ig-cover-content">
+          <div class="ig-cover-text-overlay">${instagramSlides[0]}</div>
+        </div>
+      `;
+    } else {
+      bodyEl.innerHTML = `<div class="ig-standard-slide-text">${instagramSlides[currentSlideIndex]}</div>`;
+      // Apply standard background themes
+      const themes = [
+        'linear-gradient(135deg, #1e1b4b, #311042)',
+        'linear-gradient(135deg, #0f172a, #1e293b)',
+        'linear-gradient(135deg, #1e1b4b, #111827)',
+        'linear-gradient(135deg, #311042, #111827)',
+        'linear-gradient(135deg, #022c22, #064e3b)'
+      ];
+      card.style.background = themes[currentSlideIndex % themes.length];
+    }
+    
+    counterEl.textContent = `${currentSlideIndex + 1} / ${instagramSlides.length}`;
+
+
+
+    // Update dots
+    dotsContainer.innerHTML = '';
+    instagramSlides.forEach((_, idx) => {
+      const dot = document.createElement('div');
+      dot.className = `ig-dot ${idx === currentSlideIndex ? 'active' : ''}`;
+      dot.addEventListener('click', () => jumpToSlide(idx));
+      dotsContainer.appendChild(dot);
+    });
+
+    // Update grid active status
+    const gridCards = document.querySelectorAll('.ig-grid-card');
+    gridCards.forEach((c, idx) => {
+      if (idx === currentSlideIndex) {
+        c.classList.add('active');
+      } else {
+        c.classList.remove('active');
+      }
+    });
+  }
+
+  // Dynamic formatting of scientific texts (numbers, terms, verdicts)
+  function formatScientificText(text) {
+    if (!text) return '';
+    
+    // 1. Highlight bracket verdicts
+    text = text.replace(/\[(SUPPORTED)\]/gi, '<span class="badge-inline badge-inline-success">$1</span>');
+    text = text.replace(/\[(REFUTED)\]/gi, '<span class="badge-inline badge-inline-danger">$1</span>');
+    
+    // 2. Highlight percentages and numbers (e.g. 29%, 3-11%, 2.5 gram, 8-12 minggu)
+    text = text.replace(/(\b\d+(?:[\.,-]\d+)?\s*(?:%|gram|detik|minggu|hari|jam|mg)\b)/gi, '<span class="highlight-number">$1</span>');
+    
+    // 3. Highlight scientific and organ terms
+    const scientificTerms = [
+      'kafein', 'caffeine', 'kolagen', 'collagen', 'seledri', 'celery', 'detoks', 'detoksifikasi', 'metabolisme', 
+      'lipolisis', 'dermis', 'fibroblast', 'apigenin', 'luteolin', 'psoralen', 'ginseng', 'kortisol', 'adrenalin', 
+      'dopamin', 'dopamine', 'adenosin', 'adenosine', 'insulin', 'glukosa', 'glucosa', 'kognitif', 'visceral', 
+      'ginjal', 'liver', 'hati', 'asam klorogenat', 'aliran darah'
+    ];
+    
+    scientificTerms.forEach(term => {
+      const regex = new RegExp(`\\b(${term}s?)\\b`, 'gi');
+      text = text.replace(regex, '<span class="highlight-term">$1</span>');
+    });
+
+    return text;
+  }
+
+  // Dynamic theme selector class
+  function applyThemeFromClaim(claim) {
+    const dashboard = document.getElementById('results-dashboard');
+    if (!dashboard) return;
+    
+    // Remove existing classes
+    dashboard.classList.remove('theme-coffee', 'theme-collagen', 'theme-detox', 'theme-default');
+    
+    const lower = claim.toLowerCase();
+    if (lower.includes('kopi') || lower.includes('kafein')) {
+      dashboard.classList.add('theme-coffee');
+    } else if (lower.includes('kolagen') || lower.includes('keriput')) {
+      dashboard.classList.add('theme-collagen');
+    } else if (lower.includes('seledri') || lower.includes('detoks')) {
+      dashboard.classList.add('theme-detox');
+    } else {
+      dashboard.classList.add('theme-default');
+    }
+  }
+
+  function renderResults(data) {
+    const scopeCard = document.getElementById('out-of-scope-card');
+    const dashboard = document.getElementById('results-dashboard');
+
+    if (data.outOfScope) {
+      scopeCard.classList.remove('hidden');
+      dashboard.classList.add('hidden');
+      document.getElementById('out-of-scope-reason').textContent = data.reason;
+      
+      // Disable downloads since there's no valid scientific content
+      document.getElementById('btn-download-txt').disabled = true;
+      document.getElementById('btn-download-json').disabled = true;
+      return;
+    }
+
+    scopeCard.classList.add('hidden');
+    dashboard.classList.remove('hidden');
+    
+    // Apply dynamic fonts and styles based on claim search
+    applyThemeFromClaim(data.claim || "");
+
+    // Verdict Banner
+    const banner = document.getElementById('verdict-container');
+    const badge = document.getElementById('verdict-badge');
+    banner.setAttribute('data-verdict', data.verdict);
+    badge.textContent = data.verdict;
+    document.getElementById('verdict-reasoning').innerHTML = formatScientificText(data.verdictReasoning);
+
+    // Debate Panels
+    const renderPoints = (ulId, points) => {
+      const ul = document.getElementById(ulId);
+      ul.innerHTML = '';
+      if(points && Array.isArray(points)) {
+        points.forEach(pt => {
+          ul.innerHTML += `<li>${formatScientificText(pt)}</li>`;
+        });
+      }
+    };
+    renderPoints('pro-points', data.pro?.points);
+    renderPoints('contra-points', data.contra?.points);
+
+    // Modern styled outputs
+    renderTikTokStoryboard(data.tiktokScript);
+    renderInstagramCarousel(data.instagramCarousel);
+
+    // Enable downloads
+    document.getElementById('btn-download-txt').disabled = false;
+    document.getElementById('btn-download-json').disabled = false;
+  }
+
+  // Scheduler Logic
+  async function loadScheduler() {
+    const tbody = document.getElementById('schedule-tbody');
+    tbody.innerHTML = '<tr><td colspan="5">Loading...</td></tr>';
+    try {
+      const res = await fetch('/api/schedule-list');
+      const schedules = await res.json();
+      tbody.innerHTML = '';
+      if(schedules.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5">No scheduled items.</td></tr>';
+        return;
+      }
+      
+      schedules.forEach(s => {
+        const tr = document.createElement('tr');
+        const badgeClass = s.status === 'POSTED' ? 'badge-posted' : 'badge-pending';
+        tr.innerHTML = `
+          <td>${s.id}</td>
+          <td>${s.platform.toUpperCase()}</td>
+          <td>${new Date(s.scheduleTime || s.createdAt).toLocaleString()}</td>
+          <td><span class="${badgeClass}">${s.status}</span></td>
+          <td><button class="btn-secondary" onclick="deleteSchedule('${s.id}')"><i class="fa-solid fa-trash"></i></button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    } catch(e) {
+      tbody.innerHTML = '<tr><td colspan="5">Failed to load.</td></tr>';
+    }
+  }
+
+  window.deleteSchedule = async (id) => {
+    if(!confirm('Delete this schedule?')) return;
+    await fetch('/api/schedule/' + id, { method: 'DELETE' });
+    loadScheduler();
+  };
+
+  document.getElementById('btn-refresh-schedule').addEventListener('click', loadScheduler);
+
+  // Schedule Buttons
+  const scheduleContent = async (platform, contentObj) => {
+    if(!contentObj) return;
+    const time = prompt('Waktu post otomatis (YYYY-MM-DD HH:MM:SS), kosongi untuk langsung:');
+    
+    await fetch('/api/schedule', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        platform,
+        content: contentObj,
+        scheduleTime: time ? new Date(time).toISOString() : new Date().toISOString()
+      })
+    });
+    alert(`Konten ${platform} dijadwalkan!`);
+    document.querySelector('[data-target="view-scheduler"]').click();
+  };
+
+  document.getElementById('btn-schedule-tiktok').addEventListener('click', () => {
+    if(lastResult) scheduleContent('tiktok', lastResult.tiktokScript);
+  });
+  document.getElementById('btn-schedule-instagram').addEventListener('click', () => {
+    if(lastResult) scheduleContent('instagram', lastResult.instagramCarousel);
+  });
+
+  // Verification Refresh Button
+  document.getElementById('btn-refresh-verification').addEventListener('click', async () => {
+    if (!lastResult || !lastResult.claim) return;
+    const claim = lastResult.claim;
+
+    const btn = document.getElementById('btn-refresh-verification');
+    const originalText = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Refreshing...`;
+
+    try {
+      const response = await fetch('/api/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ claim })
+      });
+      const data = await response.json();
+      if (data.error) throw new Error(data.error);
+
+      lastResult = data;
+      lastResult.claim = claim;
+      renderResults(data);
+    } catch (e) {
+      alert('Gagal me-refresh analisis: ' + e.message);
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = originalText;
+    }
+  });
+
+  // Assets Refresh Button
+  document.getElementById('btn-refresh-assets').addEventListener('click', async () => {
+    if (!lastResult || !lastResult.claim) return;
+    const claim = lastResult.claim;
+
+    const btn = document.getElementById('btn-refresh-assets');
+    const originalText = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Refreshing...`;
 
     try {
       const response = await fetch('/api/regenerate-assets', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ claim: lastClaim })
+        body: JSON.stringify({ claim })
       });
+      const data = await response.json();
+      if (data.error) throw new Error(data.error);
 
-      if (!response.ok) throw new Error('Gagal membuat variasi aset.');
+      lastResult.tiktokScript = data.tiktokScript;
+      lastResult.instagramCarousel = data.instagramCarousel;
 
-      const assets = await response.json();
-
-      // Merge into lastResultData so copy still works
-      if (lastResultData) {
-        lastResultData.tiktokScript = assets.tiktokScript;
-        lastResultData.instagramCarousel = assets.instagramCarousel;
-      }
-
-      renderAssets(assets);
-
-      // Scroll asset card into view smoothly
-      if (assetsCard) assetsCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-
-    } catch (err) {
-      console.error('Regenerate assets error:', err);
+      renderTikTokStoryboard(data.tiktokScript);
+      renderInstagramCarousel(data.instagramCarousel);
+    } catch (e) {
+      alert('Gagal me-refresh aset: ' + e.message);
     } finally {
-      btnRegenerateAssets.disabled = false;
-      btnRegenerateAssets.classList.remove('spinning');
-      btnRegenerateAssets.querySelector('span').textContent = 'Buat Variasi';
-      if (assetsCard) assetsCard.classList.remove('regenerating');
+      btn.disabled = false;
+      btn.innerHTML = originalText;
     }
   });
 
-  // --- COPY FUNCTIONS ---
-  btnCopyTiktok.addEventListener('click', () => {
-    if (!lastResultData) return;
-    
-    let fullScript = `=== SKRIP TIKTOK/REELS (ESTIMASI 60 DETIK) ===\n\n`;
-    fullScript += `[HOOK]:\n"${lastResultData.tiktokScript.hook}"\n\n`;
-    fullScript += `[BODY DIALOGUE & VISUAL]:\n`;
-    
-    lastResultData.tiktokScript.body.forEach((block, index) => {
-      fullScript += `Scene ${index + 1}:\n[Visual: ${block.visual}]\nDialogue: "${block.dialogue}"\n\n`;
-    });
-
-    fullScript += `[CALL TO ACTION (CTA)]:\n"${lastResultData.tiktokScript.cta}"`;
-
-    navigator.clipboard.writeText(fullScript).then(() => {
-      showCopiedState(btnCopyTiktok, 'Skrip Disalin!');
-    });
+  // Downloads Hub
+  document.getElementById('btn-download-json').addEventListener('click', () => {
+    if(!lastResult) return;
+    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(lastResult, null, 2));
+    const dlAnchorElem = document.createElement('a');
+    dlAnchorElem.setAttribute("href", dataStr);
+    dlAnchorElem.setAttribute("download", "checkurfacts-result.json");
+    dlAnchorElem.click();
   });
 
-  btnCopyInstagram.addEventListener('click', () => {
-    if (!lastResultData) return;
-
-    let fullCarousel = `=== POST CAROUSEL INSTAGRAM ===\n\n`;
-    fullCarousel += `JUDUL POSTER:\n"${lastResultData.instagramCarousel.title}"\n\n`;
-    fullCarousel += `SLIDE 1:\n"${lastResultData.instagramCarousel.slides[0]}"\n\n`;
-    fullCarousel += `SLIDE 2:\n"${lastResultData.instagramCarousel.slides[1]}"\n\n`;
-    fullCarousel += `SLIDE 3:\n"${lastResultData.instagramCarousel.slides[2]}"\n\n`;
+  document.getElementById('btn-download-txt').addEventListener('click', () => {
+    if(!lastResult) return;
+    let txt = `=== HASIL INVESTIGASI: ${lastResult.verdict} ===\n`;
+    txt += `${lastResult.verdictReasoning}\n\n`;
+    txt += `=== KONTEN TIKTOK ===\n${JSON.stringify(lastResult.tiktokScript, null, 2)}\n\n`;
+    txt += `=== KONTEN INSTAGRAM ===\n${JSON.stringify(lastResult.instagramCarousel, null, 2)}\n`;
     
-    const srcText = Array.isArray(lastResultData.instagramCarousel.sources) 
-      ? lastResultData.instagramCarousel.sources.join(', ') 
-      : lastResultData.instagramCarousel.sources;
-      
-    fullCarousel += `SUMBER POSTER:\n"${srcText}"\n\n`;
-    fullCarousel += `CAPTION REKOMENDASI:\n`;
-    fullCarousel += `🚨 [VERDICT: ${lastResultData.verdict}] 🚨\n`;
-    fullCarousel += `${lastResultData.verdictReasoning}\n\n`;
-    fullCarousel += `#faktamedis #healthfacts #mitoskesehatan #edukasikesehatan #scientificclaims`;
-
-    navigator.clipboard.writeText(fullCarousel).then(() => {
-      showCopiedState(btnCopyInstagram, 'Carousel Disalin!');
-    });
+    const dataStr = "data:text/plain;charset=utf-8," + encodeURIComponent(txt);
+    const dlAnchorElem = document.createElement('a');
+    dlAnchorElem.setAttribute("href", dataStr);
+    dlAnchorElem.setAttribute("download", "checkurfacts-script.txt");
+    dlAnchorElem.click();
   });
-
-  // --- REGENERATE / REFRESH JAWABAN ---
-  btnRegenerate.addEventListener('click', () => {
-    btnVerify.click();
-  });
-
-  function showCopiedState(btn, text) {
-    const originalHtml = btn.innerHTML;
-    btn.innerHTML = `<i class="fa-solid fa-check"></i> ${text}`;
-    btn.classList.add('copied');
-    
-    setTimeout(() => {
-      btn.innerHTML = originalHtml;
-      btn.classList.remove('copied');
-    }, 2000);
-  }
-
-  // --- DYNAMIC SUGGESTIONS POOL ---
-  const suggestionData = {
-    kopi: [
-      { text: "Kopi & Zat Besi", claim: "Minum kopi setelah makan menghambat penyerapan zat besi hingga 80%." },
-      { text: "Kopi & Osteoporosis", claim: "Kafein dalam kopi dapat meningkatkan risiko osteoporosis pada wanita menopause." },
-      { text: "Kopi Hijau vs Hitam", claim: "Kopi hijau (green coffee bean) lebih cepat membakar lemak dibanding kopi hitam biasa." }
-    ],
-    kolagen: [
-      { text: "Putih Telur vs Kolagen", claim: "Masker putih telur memiliki kandungan kolagen aktif yang setara dengan krim wajah mahal." },
-      { text: "Vitamin C & Kolagen", claim: "Konsumsi Vitamin C dosis tinggi merangsang produksi kolagen alami tubuh lebih cepat." },
-      { text: "Kolagen Ceker Ayam", claim: "Makan ceker ayam secara rutin adalah cara terbaik untuk memenuhi kebutuhan kolagen tubuh." }
-    ],
-    seledri: [
-      { text: "Detoks Jus Sayur", claim: "Detoks jus sayuran hijau selama 3 hari dapat membersihkan usus dari tumpukan racun." },
-      { text: "Vitamin K Seledri", claim: "Memasak seledri terlalu lama menghilangkan semua kandungan vitamin K di dalamnya." },
-      { text: "Seledri & Hipertensi", claim: "Jus seledri dapat menurunkan tekanan darah tinggi (hipertensi) secara instan." }
-    ],
-    tempe: [
-      { text: "Isoflavon & Kanker", claim: "Kandungan isoflavon pada produk kedelai seperti tempe dapat memicu sel kanker payudara." },
-      { text: "Bahaya Tempe Mentah", claim: "Tempe mentah mengandung bakteri patogen dan zat anti-nutrisi yang berbahaya bagi lambung." },
-      { text: "Tempe & Asam Urat", claim: "Konsumsi tempe setiap hari menyebabkan peningkatan asam urat secara drastis." }
-    ],
-    susu: [
-      { text: "Susu & Dahak Pilek", claim: "Minum susu sapi meningkatkan produksi lendir dan memperparah gejala batuk pilek." },
-      { text: "Susu Almond vs Sapi", claim: "Susu almond memiliki kandungan kalsium yang lebih tinggi dibanding susu sapi murni." },
-      { text: "Susu & Pengeroposan", claim: "Konsumsi susu sapi berlebih justru memicu pengeroposan tulang atau osteoporosis." }
-    ],
-    lemak: [
-      { text: "Diet Keto Kolesterol", claim: "Diet keto tinggi lemak jenuh aman bagi penderita kolesterol tinggi jangka panjang." },
-      { text: "Air Es & Beku Lemak", claim: "Minum air es setelah makan minyak memicu pembekuan lemak di dalam lambung." },
-      { text: "Cuka Apel & Lemak", claim: "Minum cuka apel sebelum makan dapat meluluhkan lemak visceral di perut secara instan." }
-    ],
-    generic: [
-      { text: "Mitos Minyak Kelapa", claim: "Minyak kelapa murni (VCO) dapat menyembuhkan infeksi virus di dalam tubuh secara efektif." },
-      { text: "Makan Buah Perut Kosong", claim: "Makan buah saat perut kosong adalah cara terbaik agar nutrisi buah terserap sempurna." },
-      { text: "Air Wadah Tembaga", claim: "Menyimpan air minum di wadah tembaga semalaman dapat membunuh semua bakteri patogen." }
-    ]
-  };
-
-  function updateSuggestions(searchedClaim) {
-    const query = searchedClaim.toLowerCase();
-    let selectedSet = suggestionData.generic;
-
-    if (query.includes('kopi') || query.includes('kafein')) {
-      selectedSet = suggestionData.kopi;
-    } else if (query.includes('kolagen') || query.includes('keriput') || query.includes('kulit') || query.includes('wajah')) {
-      selectedSet = suggestionData.kolagen;
-    } else if (query.includes('seledri') || query.includes('detoks') || query.includes('jus')) {
-      selectedSet = suggestionData.seledri;
-    } else if (query.includes('tempe') || query.includes('kedelai') || query.includes('tahu') || query.includes('protein')) {
-      selectedSet = suggestionData.tempe;
-    } else if (query.includes('susu') || query.includes('kalsium') || query.includes('tulang')) {
-      selectedSet = suggestionData.susu;
-    } else if (query.includes('lemak') || query.includes('diet') || query.includes('berat badan') || query.includes('obesitas')) {
-      selectedSet = suggestionData.lemak;
-    }
-
-    btnSuggestions.forEach((btn, index) => {
-      if (selectedSet[index]) {
-        // Efek transisi premium
-        btn.style.opacity = '0';
-        btn.style.transform = 'translateY(4px)';
-        
-        setTimeout(() => {
-          btn.textContent = selectedSet[index].text;
-          btn.setAttribute('data-claim', selectedSet[index].claim);
-          btn.style.opacity = '1';
-          btn.style.transform = 'translateY(0)';
-        }, 150 + index * 100);
-      }
-    });
-  }
 });

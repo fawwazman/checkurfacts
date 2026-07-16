@@ -3,313 +3,172 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>checkurfacts. - Verifikator Klaim Ilmiah & Generator Konten</title>
-  <!-- Google Fonts: Outfit & Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <title>checkurfacts. - AI Agents Dashboard</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
-  <!-- FontAwesome for Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="index.css">
   <script src="index.js" defer></script>
 </head>
 <body>
-  <!-- Background Glow Effects -->
-  <div class="bg-glow bg-glow-1"></div>
-  <div class="bg-glow bg-glow-2"></div>
-
-  <div class="container">
-    <!-- Header -->
-    <header class="app-header">
-      <div class="logo-wrapper">
-        <div class="logo-icon">
-          <i class="fa-solid fa-scale-balanced"></i>
-        </div>
-        <div class="logo-text">
-          <h1>checkur<span>facts.</span></h1>
-          <p>Wasit Pintar untuk Validasi Klaim Ilmiah & Pembuat Aset Konten</p>
-        </div>
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="logo">
+        <i class="fa-solid fa-scale-balanced"></i>
+        <span>checkur<b>facts.</b></span>
       </div>
-    </header>
+      <nav class="nav-menu">
+        <button class="nav-item active" data-target="view-dashboard">
+          <i class="fa-solid fa-house"></i> Verify Claim
+        </button>
+        <button class="nav-item" data-target="view-logs">
+          <i class="fa-solid fa-terminal"></i> Agent Live-Logs
+        </button>
+        <button class="nav-item" data-target="view-scheduler">
+          <i class="fa-solid fa-calendar-days"></i> Scheduler
+        </button>
+        <button class="nav-item" data-target="view-downloads">
+          <i class="fa-solid fa-download"></i> Downloads Hub
+        </button>
+      </nav>
+    </aside>
 
-    <!-- Main Workspace -->
-    <main class="app-workspace">
-      <!-- Input Claim Card -->
-      <section class="card claim-card">
-        <h2>Ajukan Klaim untuk Direview</h2>
-        <p class="section-desc">Masukkan klaim kesehatan, produk, suplemen, atau sains populer untuk memicu penelusuran literatur dan analisis pro-kontra.</p>
-        
-        <div class="form-group">
-          <textarea id="input-claim" placeholder="Contoh: Minum cuka apel sebelum makan dapat menurunkan berat badan secara drastis." rows="3"></textarea>
-        </div>
+    <!-- Main Content -->
+    <main class="main-content">
+      
+      <!-- VIEW: DASHBOARD (Verify) -->
+      <section id="view-dashboard" class="view-section active">
+        <header class="top-header">
+          <h2>Verify Claim</h2>
+          <p>Investigate claims with our Multi-Agent AI system.</p>
+        </header>
 
-        <div class="action-bar">
-          <div class="suggestions">
-            <span class="suggestion-label">Ide Klaim:</span>
-            <button class="btn-suggestion" data-claim="Minum kopi hitam tanpa gula sebelum olahraga terbukti secara klinis meningkatkan pembakaran lemak tubuh secara signifikan.">Kopi bakar lemak</button>
-            <button class="btn-suggestion" data-claim="Mengkonsumsi minuman suplemen kolagen setiap hari dapat menghilangkan kerutan di wajah dalam 2 minggu.">Kolagen hilangkan keriput</button>
-            <button class="btn-suggestion" data-claim="Minum jus seledri murni setiap pagi saat perut kosong dapat membuang racun (detoksifikasi) dari organ hati dan ginjal.">Detoks jus seledri</button>
-          </div>
-          <button id="btn-verify" class="btn-verify">
-            <span>Check Ur Facts!</span>
-            <i class="fa-solid fa-scale-balanced"></i>
-          </button>
-        </div>
-      </section>
-
-      <!-- Loading / Progress Steps Section -->
-      <section id="loading-card" class="card loading-card hidden">
-        <div class="loading-header">
-          <div class="pulse-spinner"></div>
-          <div>
-            <h3>checkurfacts. sedang memuat...</h3>
-            <p>Mencocokkan klaim dengan data jurnal Q1 dan portal medis terpercaya.</p>
-          </div>
-        </div>
-        
-        <div class="steps-progress">
-          <div class="step-item" id="step-1">
-            <div class="step-icon"><i class="fa-solid fa-magnifying-glass"></i></div>
-            <div class="step-info">
-              <h4>Langkah 1: Information Retrieval</h4>
-              <p>Mencari database jurnal internasional (PubMed, Cochrane, Nature, dll.)</p>
+        <div class="card glass-card input-section">
+          <textarea id="input-claim" placeholder="Masukkan klaim medis atau kesehatan (contoh: Minum kopi hitam bakar lemak dengan cepat...)" rows="3"></textarea>
+          <div class="action-bar">
+            <div class="suggestions">
+              <button class="btn-suggestion" data-claim="Minum kopi hitam tanpa gula sebelum olahraga terbukti secara klinis meningkatkan pembakaran lemak tubuh secara signifikan.">Ide Kopi</button>
+              <button class="btn-suggestion" data-claim="Mengkonsumsi minuman suplemen kolagen setiap hari dapat menghilangkan kerutan di wajah dalam 2 minggu.">Ide Kolagen</button>
             </div>
-          </div>
-          
-          <div class="step-item" id="step-2">
-            <div class="step-icon"><i class="fa-solid fa-scale-balanced"></i></div>
-            <div class="step-info">
-              <h4>Langkah 2: Evaluasi Paralel</h4>
-              <p>Sintesis argumen PRO vs CONTRA (Bukti sains vs Batasan/Toksisitas)</p>
-            </div>
-          </div>
-          
-          <div class="step-item" id="step-3">
-            <div class="step-icon"><i class="fa-solid fa-gavel"></i></div>
-            <div class="step-info">
-              <h4>Langkah 3: Ketok Palu</h4>
-              <p>Menentukan putusan final akademis medis & kesimpulan</p>
-            </div>
-          </div>
-          
-          <div class="step-item" id="step-4">
-            <div class="step-icon"><i class="fa-solid fa-dollar-sign"></i></div>
-            <div class="step-info">
-              <h4>Langkah 4: Aset Konten Komersial</h4>
-              <p>Menyusun skrip video Reels/TikTok & visual Instagram Canva-ready</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Error Card -->
-      <section id="error-card" class="card error-card hidden">
-        <div class="error-content">
-          <i class="fa-solid fa-triangle-exclamation"></i>
-          <div>
-            <h4 id="error-title">Terjadi Kesalahan</h4>
-            <p id="error-message">Silakan cek API key Anda di pengaturan atau coba lagi nanti.</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- Results Dashboard -->
-      <section id="results-dashboard" class="results-dashboard hidden">
-        <!-- Verdict Banner -->
-        <div id="verdict-banner" class="verdict-banner">
-          <div class="verdict-icon-container">
-            <i id="verdict-icon" class="fa-solid fa-gavel"></i>
-          </div>
-          <div class="verdict-details">
-            <div class="verdict-badge" id="verdict-badge">SUPPORTED</div>
-            <h2 id="verdict-summary-title">Klaim Terbukti Secara Ilmiah</h2>
-            <p id="verdict-reasoning">Alasan medis terverifikasi di sini...</p>
-          </div>
-          <div class="verdict-actions">
-            <button id="btn-regenerate" class="btn-regenerate" title="Hasilkan variasi jawaban lain dari klaim ini">
-              <i class="fa-solid fa-arrows-rotate"></i>
-              <span>Hasilkan Variasi</span>
+            <button id="btn-verify" class="btn-primary">
+              <i class="fa-solid fa-robot"></i> Run Agents
             </button>
           </div>
         </div>
 
-        <!-- PRO vs CONTRA Panels -->
-        <div class="debate-grid">
-          <!-- PRO PANEL -->
-          <div class="card debate-card pro-card">
-            <div class="debate-header">
-              <i class="fa-solid fa-circle-check"></i>
-              <h3>Kubu PRO (Bukti Sains)</h3>
-            </div>
-            <div class="debate-body">
-              <ul id="pro-points">
-                <!-- Points go here -->
-              </ul>
-              <h4>Literatur Terkait (Q1/Medis):</h4>
-              <ul id="pro-citations" class="citations-list">
-                <!-- Citations go here -->
-              </ul>
-            </div>
-          </div>
+        <div id="loading-card" class="card loading-card hidden">
+          <div class="spinner"></div>
+          <p>Agents are investigating and debating...</p>
+        </div>
 
-          <!-- CONTRA PANEL -->
-          <div class="card debate-card contra-card">
-            <div class="debate-header">
-              <i class="fa-solid fa-circle-xmark"></i>
-              <h3>Kubu CONTRA (Batasan & Risiko)</h3>
-            </div>
-            <div class="debate-body">
-              <ul id="contra-points">
-                <!-- Points go here -->
-              </ul>
-              <h4>Literatur Terkait (Q1/Medis):</h4>
-              <ul id="contra-citations" class="citations-list">
-                <!-- Citations go here -->
-              </ul>
-            </div>
+        <div id="out-of-scope-card" class="card out-of-scope-card hidden">
+          <div class="warning-header">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <h3>Klaim di Luar Jangkauan</h3>
+          </div>
+          <p id="out-of-scope-reason"></p>
+          <div class="warning-advice">
+            <strong>Tips:</strong> Silakan ajukan klaim yang dapat diuji secara medis, klinis, atau biologi (contoh: asupan suplemen, olahraga, diet, efek bahan herbal).
           </div>
         </div>
 
-        <!-- Social Media Commercial Assets -->
-        <section class="card assets-card">
-          <div class="assets-header">
-            <div class="title-with-subtitle">
-              <h2>Aset Konten Komersial</h2>
-              <p>Gunakan naskah dan slide ini untuk monetisasi konten Anda</p>
+        <div id="results-dashboard" class="results-dashboard hidden">
+          <div class="results-header-actions">
+            <button id="btn-refresh-verification" class="btn-secondary btn-small"><i class="fa-solid fa-arrows-rotate"></i> Refresh Verification</button>
+          </div>
+          <!-- Verdict -->
+          <div class="verdict-banner" id="verdict-container">
+            <h1 id="verdict-badge">SUPPORTED</h1>
+            <p id="verdict-reasoning">Alasan medis terverifikasi di sini...</p>
+          </div>
+
+          <div class="debate-grid">
+            <div class="card pro-card">
+              <h3><i class="fa-solid fa-check"></i> PRO (Fakta Sains)</h3>
+              <ul id="pro-points"></ul>
             </div>
-            <div class="assets-header-right">
-              <div class="tabs">
-                <button class="tab-btn active" data-tab="tab-tiktok">
-                  <i class="fa-brands fa-tiktok"></i> TikTok/Reels Script
-                </button>
-                <button class="tab-btn" data-tab="tab-instagram">
-                  <i class="fa-brands fa-instagram"></i> Instagram Carousel
-                </button>
-              </div>
-              <button id="btn-regenerate-assets" class="btn-regenerate-assets" title="Buat variasi naskah baru tanpa mengulang investigasi">
-                <i class="fa-solid fa-shuffle"></i>
-                <span>Buat Variasi</span>
-              </button>
+            <div class="card contra-card">
+              <h3><i class="fa-solid fa-xmark"></i> CONTRA (Risiko & Batasan)</h3>
+              <ul id="contra-points"></ul>
             </div>
           </div>
 
-          <!-- Tab Content: TikTok -->
-          <div id="tab-tiktok" class="tab-content active">
-            <div class="asset-actions">
-              <span class="duration-badge"><i class="fa-solid fa-clock"></i> Estimasi: 60 Detik</span>
-              <button class="btn-copy" id="btn-copy-tiktok">
-                <i class="fa-regular fa-copy"></i> Salin Skrip
-              </button>
+          <div class="card assets-card">
+            <div class="assets-card-header">
+              <h3>Aset Konten Komersial</h3>
+              <button id="btn-refresh-assets" class="btn-secondary btn-small"><i class="fa-solid fa-arrows-rotate"></i> Refresh Assets</button>
             </div>
-            
-            <div class="tiktok-script-viewer">
-              <div class="script-section">
-                <span class="script-part-label label-hook">HOOK (3 Detik Pertama)</span>
-                <p class="script-text text-hook" id="tiktok-hook">
-                  "Jangan mau ketipu! Minum cuka apel..."
-                </p>
-              </div>
-
-              <div class="script-section">
-                <span class="script-part-label label-body">BODY DIALOGUE & VISUAL</span>
-                <div id="tiktok-body-container" class="tiktok-body-container">
-                  <!-- Dynamic visual/dialogue blocks -->
-                </div>
-              </div>
-
-              <div class="script-section">
-                <span class="script-part-label label-cta">CALL TO ACTION (CTA)</span>
-                <p class="script-text text-cta" id="tiktok-cta">
-                  "Follow checkurfacts. untuk bedah mitos kesehatan lainnya secara ilmiah!"
-                </p>
-              </div>
+            <div class="assets-tabs">
+               <button class="tab-btn active" data-tab="tiktok">TikTok Script</button>
+               <button class="tab-btn" data-tab="instagram">Instagram Carousel</button>
+            </div>
+            <div id="content-tiktok" class="content-panel active">
+              <div id="tiktok-script-output"></div>
+              <button id="btn-schedule-tiktok" class="btn-secondary mt-10"><i class="fa-brands fa-tiktok"></i> Schedule TikTok</button>
+            </div>
+            <div id="content-instagram" class="content-panel hidden">
+              <div id="instagram-script-output"></div>
+              <button id="btn-schedule-instagram" class="btn-secondary mt-10"><i class="fa-brands fa-instagram"></i> Schedule Instagram</button>
             </div>
           </div>
-
-          <!-- Tab Content: Instagram -->
-          <div id="tab-instagram" class="tab-content">
-            <div class="asset-actions">
-              <span class="carousel-badge"><i class="fa-solid fa-images"></i> 3 Slide Infografis</span>
-              <button class="btn-copy" id="btn-copy-instagram">
-                <i class="fa-regular fa-copy"></i> Salin Teks Carousel
-              </button>
-            </div>
-
-            <!-- Instagram Carousel Slider Mockup -->
-            <div class="instagram-mockup">
-              <div class="mockup-header">
-                <div class="profile-pic">CF</div>
-                <div class="profile-info">
-                  <span class="username">checkurfacts</span>
-                  <span class="location">Fakta Medis Terverifikasi</span>
-                </div>
-                <i class="fa-solid fa-ellipsis"></i>
-              </div>
-
-              <div class="carousel-preview-container">
-                <!-- Slide 1 -->
-                <div class="insta-slide active" data-slide="0">
-                  <div class="insta-slide-inner">
-                    <div class="slide-tag"><i class="fa-solid fa-circle-exclamation"></i> DEBAT ILMIAH</div>
-                    <h3 id="insta-title">Judul Poster Instagram</h3>
-                    <div class="slide-content">
-                      <p id="insta-slide-1">Slide 1: Kalimat pembuka fakta yang bikin mikir...</p>
-                    </div>
-                    <div class="slide-footer">
-                      <span class="slide-num">Slide 1/3</span>
-                      <span class="slide-watermark">@checkurfacts</span>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Slide 2 -->
-                <div class="insta-slide" data-slide="1">
-                  <div class="insta-slide-inner">
-                    <div class="slide-tag"><i class="fa-solid fa-flask"></i> BUKTI ILMIAH</div>
-                    <div class="slide-content">
-                      <p id="insta-slide-2">Slide 2: Penjelasan ilmiah singkat mengapa itu terjadi...</p>
-                    </div>
-                    <div class="slide-footer">
-                      <span class="slide-num">Slide 2/3</span>
-                      <span class="slide-watermark">@checkurfacts</span>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Slide 3 -->
-                <div class="insta-slide" data-slide="2">
-                  <div class="insta-slide-inner">
-                    <div class="slide-tag"><i class="fa-solid fa-clipboard-list"></i> REKOMENDASI MEDIS</div>
-                    <div class="slide-content">
-                      <p id="insta-slide-3">Slide 3: Tips praktis/dosis aman/solusi alternatif...</p>
-                    </div>
-                    <div class="slide-footer font-small">
-                      <div class="slide-sources" id="insta-sources">Sumber: PubMed (2025)</div>
-                      <span class="slide-num">Slide 3/3</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="carousel-nav">
-                <button class="btn-slide-nav" id="btn-prev-slide"><i class="fa-solid fa-chevron-left"></i></button>
-                <div class="dots-container" id="dots-container">
-                  <span class="dot active"></span>
-                  <span class="dot"></span>
-                  <span class="dot"></span>
-                </div>
-                <button class="btn-slide-nav" id="btn-next-slide"><i class="fa-solid fa-chevron-right"></i></button>
-              </div>
-            </div>
-          </div>
-        </section>
+        </div>
       </section>
-    </main>
 
-    <!-- Footer -->
-    <footer class="app-footer">
-      <p>&copy; 2026 checkurfacts. Dikembangkan untuk Edukasi Publik & Monetisasi Konten Berbasis Sains.</p>
-    </footer>
+      <!-- VIEW: AGENT LOGS -->
+      <section id="view-logs" class="view-section hidden">
+        <header class="top-header">
+          <h2>Agent Live-Logs</h2>
+          <p>Monitor the Multi-Agent thought process in real-time.</p>
+        </header>
+        <div class="card log-console-wrapper">
+          <div class="log-console" id="log-console">
+            <div class="log-entry system">&gt; System ready. Awaiting claim...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: SCHEDULER -->
+      <section id="view-scheduler" class="view-section hidden">
+        <header class="top-header">
+          <h2>Autopost Scheduler</h2>
+          <p>Manage your queued content and autoposting.</p>
+        </header>
+        <div class="card">
+          <table class="schedule-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Platform</th>
+                <th>Time</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="schedule-tbody">
+              <!-- Scheduled items injected here -->
+            </tbody>
+          </table>
+          <button id="btn-refresh-schedule" class="btn-secondary mt-15"><i class="fa-solid fa-rotate"></i> Refresh List</button>
+        </div>
+      </section>
+
+      <!-- VIEW: DOWNLOADS -->
+      <section id="view-downloads" class="view-section hidden">
+        <header class="top-header">
+          <h2>Downloads Hub</h2>
+          <p>Export your verified assets as Text or JSON.</p>
+        </header>
+        <div class="card">
+          <h3>Export Last Generated Content</h3>
+          <p>Download the latest investigation results for your content creation tools.</p>
+          <div class="download-actions">
+            <button id="btn-download-txt" class="btn-primary" disabled><i class="fa-solid fa-file-lines"></i> Download .TXT</button>
+            <button id="btn-download-json" class="btn-secondary" disabled><i class="fa-solid fa-file-code"></i> Download .JSON</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
   </div>
 </body>
 </html>
