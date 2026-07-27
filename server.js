@@ -591,9 +591,10 @@ Kembalikan HANYA DALAM FORMAT JSON INI:
 
     res.json(finalResult);
   } catch (error) {
-    console.error('API Error (falling back to Mock Response):', error.message);
-    const demoData = getMockResponse(claim);
-    res.json(demoData);
+    console.error('API Error:', error.message);
+    res.status(500).json({
+      error: `Gagal memproses klaim "${claim}": Kuota API Gemini sedang penuh atau mengalami gangguan koneksi. Silakan coba beberapa saat lagi.`
+    });
   }
 });
 
