@@ -418,6 +418,8 @@ textarea:focus {
 .log-entry.agent2 { color: #fbbf24; }
 .log-entry.agent3 { color: #f87171; }
 .log-entry.agent4 { color: #a78bfa; }
+.log-entry.agent5 { color: #f472b6; }
+.log-entry.agent6 { color: #34d399; }
 
 /* Scheduler Table */
 .schedule-table {
@@ -1169,5 +1171,280 @@ textarea:focus {
   width: 100%;
 }
 
+/* --- Downloads Hub --- */
+.download-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 24px;
+}
 
+.download-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  padding: 32px 24px;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
 
+.download-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+}
+
+.download-card-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  color: #fff;
+  margin-bottom: 4px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.download-card h3 {
+  font-family: var(--font-heading);
+  font-size: 1.2rem;
+  color: #fff;
+}
+
+.download-card p {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin-bottom: 8px;
+}
+
+.download-card button {
+  width: 100%;
+  justify-content: center;
+}
+
+/* Instagram Button */
+.btn-instagram {
+  background: linear-gradient(135deg, #e1306c, #fd1d1d, #f77737);
+  border: none;
+  border-radius: 12px;
+  color: #fff;
+  padding: 12px 24px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+}
+
+.btn-instagram:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(225, 48, 108, 0.4);
+}
+
+.btn-instagram:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Content Panel Actions */
+.content-panel-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* Character Counter */
+.input-meta-row {
+  display: flex;
+  justify-content: flex-end;
+  padding: 4px 8px 0;
+}
+
+.char-counter {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  font-family: var(--font-main);
+  transition: color 0.3s;
+}
+
+.char-counter.near-limit {
+  color: #f59e0b;
+}
+
+/* Reference Badge */
+.ref-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--primary-glow);
+  background: rgba(99, 102, 241, 0.12);
+  border: 1px solid rgba(99, 102, 241, 0.25);
+  border-radius: 6px;
+  padding: 2px 8px;
+  margin-top: 4px;
+  margin-left: 0;
+  text-decoration: none;
+  transition: all 0.25s ease;
+  vertical-align: middle;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ref-badge:hover {
+  background: rgba(99, 102, 241, 0.25);
+  border-color: var(--primary-glow);
+  color: #818cf8;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.2);
+}
+
+.ref-badge i {
+  font-size: 0.65rem;
+  flex-shrink: 0;
+}
+
+.ref-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Pro/Contra list items with references */
+.pro-card li, .contra-card li {
+  margin-bottom: 12px;
+  line-height: 1.6;
+}
+
+/* --- Evaluator Scorecard Widget (Requirement UAS #4) --- */
+.evaluator-card {
+  margin: 20px 0;
+  padding: 24px;
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.9) 0%, rgba(30, 41, 59, 0.9) 100%);
+  border: 1px solid rgba(52, 211, 153, 0.3);
+  border-radius: 16px;
+  box-shadow: 0 8px 32px rgba(16, 185, 129, 0.1);
+  position: relative;
+  overflow: hidden;
+}
+
+.evaluator-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: 12px;
+}
+
+.evaluator-header h3 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #34d399;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+
+.badge-eval-status {
+  background: rgba(16, 185, 129, 0.15);
+  color: #34d399;
+  border: 1px solid rgba(52, 211, 153, 0.4);
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.evaluator-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.eval-metric-box {
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 16px;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.eval-metric-label {
+  font-size: 0.8rem;
+  color: #94a3b8;
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+
+.eval-metric-val {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: #f8fafc;
+  margin-bottom: 8px;
+}
+
+.badge-low-risk {
+  color: #34d399 !important;
+}
+
+.badge-medium-risk {
+  color: #fbbf24 !important;
+}
+
+.badge-high-risk {
+  color: #f87171 !important;
+}
+
+.eval-subtext {
+  font-size: 0.75rem;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.eval-progress-bar {
+  width: 100%;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.eval-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #10b981, #34d399);
+  border-radius: 3px;
+  transition: width 0.6s ease;
+}
+
+.eval-progress-fill.purple {
+  background: linear-gradient(90deg, #818cf8, #c084fc);
+}
+
+.evaluator-summary {
+  font-size: 0.88rem;
+  color: #cbd5e1;
+  line-height: 1.5;
+  background: rgba(52, 211, 153, 0.05);
+  border-left: 3px solid #34d399;
+  padding: 10px 14px;
+  border-radius: 0 8px 8px 0;
+  margin: 8px 0 0 0;
+}

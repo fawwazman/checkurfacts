@@ -1,0 +1,98 @@
+[
+  {
+    "id": "1784217162297",
+    "platform": "tiktok",
+    "content": {
+      "hook": "Banyak yang salah paham! Minum kopi sebelum olahraga beneran bisa bikin lemak luntur 29% lebih cepat?",
+      "body": [
+        {
+          "visual": "Membandingkan dua orang: satu rutin ngopi, satu tidak, dengan indikator metabolisme berbeda.",
+          "dialogue": "Sayangnya, peminum kopi harian yang sudah toleran kafein akan kehilangan efek pembakaran lemak ini secara bertahap karena tubuh beradaptasi!",
+          "duration": 8
+        },
+        {
+          "visual": "Menunjukkan sebotol air putih besar di samping gelas kopi.",
+          "dialogue": "Kafein merangsang ginjal mengeluarkan urin, jadi penurunan berat badan awal biasanya cuma air, bukan lemak asli!",
+          "duration": 6
+        },
+        {
+          "visual": "Menampilkan grafik perbedaan pembakaran lemak orang ramping vs obesitas di layar.",
+          "dialogue": "Dengerin! Pembakaran lemak naik sampai 29% bagi orang yang aktif bergerak, tapi cuma 10% buat yang mageran!",
+          "duration": 7
+        },
+        {
+          "visual": "Menunjuk jam tangan lalu menunjuk secangkir kopi.",
+          "dialogue": "Riset menunjukkan efek termogenik kafein paling tinggi terjadi 30-60 menit setelah diminum, jadi timing itu penting banget!",
+          "duration": 7
+        },
+        {
+          "visual": "Zoom in ke label nutrisi kopi hitam tanpa gula vs kopi susu premium.",
+          "dialogue": "Kopi hitam tanpa gula = 0-5 kalori. Kopi susu kekinian = bisa sampai 400 kalori. Pilih yang mana buat defisit kalori?",
+          "duration": 8
+        }
+      ],
+      "cta": "Bandingkan mitos kesehatan lainnya! Follow checkurfacts. sekarang!"
+    },
+    "scheduleTime": "2026-07-16T15:52:42.283Z",
+    "status": "POSTED",
+    "createdAt": "2026-07-16T15:52:42.298Z",
+    "postedAt": "2026-07-16T15:52:47.784Z"
+  },
+  {
+    "id": "1784219244721",
+    "platform": "instagram",
+    "content": {
+      "title": "BONGKAR FAKTA SUPLEMEN KOLAGEN MAHAL: APAKAH SEPADAN?",
+      "slides": [
+        "Penyerapan usus: Kolagen hidrolisat diserap dalam bentuk peptida kecil untuk menstimulasi fibroblast dermal.",
+        "Alternatif Ekonomis: Tubuh menyusun kolagen sendiri dari asam amino protein (telur/ayam) dibantu vitamin C.",
+        "Bahaya Logam Berat: Produk laut (marine collagen) murah berisiko terkontaminasi mikro-merkuri jika tidak disaring ketat.",
+        "Rekomendasi Dosis: Konsumsi 2.5 hingga 10 gram kolagen peptida per hari selama minimum 8 minggu untuk hasil hidrasi optimal."
+      ],
+      "sources": "J. Cosmet. Dermatol (2020) & EFSA Journal"
+    },
+    "scheduleTime": "2026-07-16T16:27:24.711Z",
+    "status": "POSTED",
+    "createdAt": "2026-07-16T16:27:24.721Z",
+    "postResult": {
+      "success": true,
+      "simulated": true,
+      "message": "[SIMULASI] Konten berhasil \"diposting\" ke Instagram. Konfigurasikan INSTAGRAM_ACCESS_TOKEN dan INSTAGRAM_ACCOUNT_ID di .env untuk posting sungguhan.",
+      "timestamp": "2026-07-16T16:27:26.571Z"
+    },
+    "postedAt": "2026-07-16T16:27:26.571Z"
+  },
+  {
+    "id": "1785161572719",
+    "platform": "instagram",
+    "content": {
+      "title": "Kopi Hitam Sebelum Olahraga: Bakar Lemak Lebih Banyak? 🤔",
+      "slides": [
+        "Klaim: \"Minum kopi hitam tanpa gula sebelum olahraga terbukti secara klinis meningkatkan pembakaran lemak tubuh secara signifikan.\"\n\nPutusan: DIDUKUNG! ✅",
+        "Fakta: Kafein terbukti secara signifikan meningkatkan oksidasi lemak selama latihan aerobik submaksimal. Ini terjadi karena kafein mengaktifkan sistem saraf simpatik, memicu pelepasan katekolamin yang membantu tubuh menggunakan lemak sebagai energi.\n\nStudi menunjukkan peningkatan oksidasi lemak baik dalam kondisi puasa maupun setelah makan sebelum berolahraga.",
+        "Dosis Optimal: Tidak sembarang dosis! Dosis moderat kafein (sekitar 3 mg/kg berat badan) adalah yang paling efektif. Efek ini lebih terasa pada individu yang jarang mengonsumsi kafein atau belum terlatih.\n\nTips: Nikmati kopi hitam tanpa gula atau tambahan lain untuk hasil terbaik!",
+        "Tapi, Ada Tapinya! ⚠️\n\n1. Dosis Tinggi (≥6 mg/kg) mungkin tidak memberi efek tambahan signifikan, bahkan bisa memicu efek samping.\n2. Bagi Anda yang rutin minum kopi atau atlet terlatih, efek pembakaran lemak mungkin tidak sebesar individu yang jarang minum kopi.\n3. Intensitas latihan yang sangat tinggi atau asupan karbohidrat tinggi dapat mengurangi manfaat ini.",
+        "Respons Individu Berbeda:\n\nIngat, tubuh setiap orang berbeda! Respons terhadap kafein sangat bervariasi berdasarkan genetik, jenis kelamin, dan kebiasaan asupan kafein Anda.\n\nDengarkan tubuh Anda dan temukan dosis yang pas. Konsultasi dengan ahli gizi/kesehatan selalu disarankan.",
+        "Kesimpulan:\n\nJadi, klaim \"Minum kopi hitam tanpa gula sebelum olahraga meningkatkan pembakaran lemak\" adalah DIDUKUNG!\n\nPenting: Pastikan dosis moderat, perhatikan kebiasaan kafein Anda, dan fokus pada latihan aerobik submaksimal.\n\nJangan lupa bagikan info ini ke temanmu & follow untuk tips kesehatan lainnya! ✨"
+      ],
+      "sources": "Sumber:\n1. [PubMed Verified] Nutrients: https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7824213/\n2. [PubMed Verified] Journal of the International Society of Sports Nutrition: https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7696420/\n3. [Scopus Q1 Verified] Frontiers in Physiology: https://www.frontiersin.org/articles/10.3389/fphys.2026.1871149/full\n4. [Scopus Q1 Verified] Nutrients: https://www.mdpi.com/2072-6643/18/7/2479"
+    },
+    "scheduleTime": "2026-07-27T14:12:52.700Z",
+    "status": "POSTED",
+    "createdAt": "2026-07-27T14:12:52.719Z",
+    "postResult": {
+      "success": true,
+      "simulated": false,
+      "data": {
+        "error": {
+          "message": "Error validating access token: Session has expired on Thursday, 16-Jul-26 21:00:00 PDT. The current time is Monday, 27-Jul-26 07:13:02 PDT.",
+          "type": "OAuthException",
+          "code": 190,
+          "error_subcode": 463,
+          "fbtrace_id": "ATepjeWVD1ZsAYOAi8562JN"
+        }
+      }
+    },
+    "postedAt": "2026-07-27T14:13:02.922Z"
+  }
+]

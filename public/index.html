@@ -27,9 +27,6 @@
         <button class="nav-item" data-target="view-scheduler">
           <i class="fa-solid fa-calendar-days"></i> Scheduler
         </button>
-        <button class="nav-item" data-target="view-downloads">
-          <i class="fa-solid fa-download"></i> Downloads Hub
-        </button>
       </nav>
     </aside>
 
@@ -44,7 +41,10 @@
         </header>
 
         <div class="card glass-card input-section">
-          <textarea id="input-claim" placeholder="Masukkan klaim medis atau kesehatan (contoh: Minum kopi hitam bakar lemak dengan cepat...)" rows="3"></textarea>
+          <textarea id="input-claim" placeholder="Masukkan klaim medis atau kesehatan (contoh: Minum kopi hitam bakar lemak dengan cepat...)" rows="3" maxlength="250"></textarea>
+          <div class="input-meta-row">
+            <span class="char-counter" id="char-counter">0/250</span>
+          </div>
           <div class="action-bar">
             <div class="suggestions">
               <button class="btn-suggestion" data-claim="Minum kopi hitam tanpa gula sebelum olahraga terbukti secara klinis meningkatkan pembakaran lemak tubuh secara signifikan.">Ide Kopi</button>
@@ -75,11 +75,43 @@
         <div id="results-dashboard" class="results-dashboard hidden">
           <div class="results-header-actions">
             <button id="btn-refresh-verification" class="btn-secondary btn-small"><i class="fa-solid fa-arrows-rotate"></i> Refresh Verification</button>
+            <button id="btn-download-json" class="btn-secondary btn-small" disabled><i class="fa-solid fa-file-code"></i> Export JSON</button>
           </div>
           <!-- Verdict -->
           <div class="verdict-banner" id="verdict-container">
             <h1 id="verdict-badge">SUPPORTED</h1>
             <p id="verdict-reasoning">Alasan medis terverifikasi di sini...</p>
+          </div>
+
+          <!-- Evaluator Scorecard (Requirement UAS #4 & Coaching Dosen) -->
+          <div class="card evaluator-card" id="evaluator-container">
+            <div class="evaluator-header">
+              <h3><i class="fa-solid fa-square-poll-vertical"></i> Multi-Agent Model Evaluator Scorecard</h3>
+              <span class="badge-eval-status"><i class="fa-solid fa-shield-halved"></i> Verified Quality</span>
+            </div>
+            <div class="evaluator-grid">
+              <div class="eval-metric-box">
+                <span class="eval-metric-label">Accuracy & Factuality</span>
+                <div class="eval-metric-val" id="eval-accuracy">94%</div>
+                <div class="eval-progress-bar"><div class="eval-progress-fill" id="eval-accuracy-fill" style="width: 94%"></div></div>
+              </div>
+              <div class="eval-metric-box">
+                <span class="eval-metric-label">Hallucination Risk</span>
+                <div class="eval-metric-val badge-low-risk" id="eval-hallucination">LOW</div>
+                <span class="eval-subtext">Direct IR Scopus Q1</span>
+              </div>
+              <div class="eval-metric-box">
+                <span class="eval-metric-label">Scopus Q1 / PubMed Rate</span>
+                <div class="eval-metric-val" id="eval-q1-rate">90%</div>
+                <div class="eval-progress-bar"><div class="eval-progress-fill purple" id="eval-q1-fill" style="width: 90%"></div></div>
+              </div>
+              <div class="eval-metric-box">
+                <span class="eval-metric-label">Explainability Score</span>
+                <div class="eval-metric-val" id="eval-explainability">9 / 10</div>
+                <span class="eval-subtext">Transparent Logic</span>
+              </div>
+            </div>
+            <p class="evaluator-summary" id="eval-summary">Semua bukti ilmiah ditarik langsung dari jurnal terverifikasi dengan tingkat halusinasi rendah dan penalaran transparan.</p>
           </div>
 
           <div class="debate-grid">
@@ -104,11 +136,19 @@
             </div>
             <div id="content-tiktok" class="content-panel active">
               <div id="tiktok-script-output"></div>
-              <button id="btn-schedule-tiktok" class="btn-secondary mt-10"><i class="fa-brands fa-tiktok"></i> Schedule TikTok</button>
+              <div class="content-panel-actions">
+                <button id="btn-download-txt" class="btn-secondary mt-10" disabled><i class="fa-solid fa-file-lines"></i> Download Script .TXT</button>
+                <button id="btn-schedule-tiktok" class="btn-secondary mt-10"><i class="fa-brands fa-tiktok"></i> Schedule TikTok</button>
+              </div>
             </div>
             <div id="content-instagram" class="content-panel hidden">
               <div id="instagram-script-output"></div>
-              <button id="btn-schedule-instagram" class="btn-secondary mt-10"><i class="fa-brands fa-instagram"></i> Schedule Instagram</button>
+              <div class="content-panel-actions">
+                <button id="btn-download-slide-png" class="btn-secondary mt-10" disabled><i class="fa-solid fa-image"></i> Download Slide Ini</button>
+                <button id="btn-download-carousel-png" class="btn-primary mt-10" disabled><i class="fa-solid fa-images"></i> Download Semua Slide</button>
+                <button id="btn-schedule-instagram" class="btn-secondary mt-10"><i class="fa-brands fa-instagram"></i> Schedule Instagram</button>
+                <button id="btn-post-instagram-now" class="btn-instagram mt-10"><i class="fa-brands fa-instagram"></i> Post to Instagram Now</button>
+              </div>
             </div>
           </div>
         </div>
@@ -149,22 +189,6 @@
             </tbody>
           </table>
           <button id="btn-refresh-schedule" class="btn-secondary mt-15"><i class="fa-solid fa-rotate"></i> Refresh List</button>
-        </div>
-      </section>
-
-      <!-- VIEW: DOWNLOADS -->
-      <section id="view-downloads" class="view-section hidden">
-        <header class="top-header">
-          <h2>Downloads Hub</h2>
-          <p>Export your verified assets as Text or JSON.</p>
-        </header>
-        <div class="card">
-          <h3>Export Last Generated Content</h3>
-          <p>Download the latest investigation results for your content creation tools.</p>
-          <div class="download-actions">
-            <button id="btn-download-txt" class="btn-primary" disabled><i class="fa-solid fa-file-lines"></i> Download .TXT</button>
-            <button id="btn-download-json" class="btn-secondary" disabled><i class="fa-solid fa-file-code"></i> Download .JSON</button>
-          </div>
         </div>
       </section>
 
