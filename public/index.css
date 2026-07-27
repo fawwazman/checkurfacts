@@ -321,9 +321,16 @@ textarea:focus {
 /* Debate Grid */
 .debate-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
   gap: 24px;
   margin-bottom: 24px;
+  width: 100%;
+}
+
+.pro-card, .contra-card {
+  min-width: 0;
+  overflow: hidden;
+  word-break: break-word;
 }
 
 .pro-card h3 i { color: var(--success); }
@@ -340,6 +347,9 @@ textarea:focus {
   margin-bottom: 12px;
   line-height: 1.5;
   color: var(--text-secondary);
+  word-break: break-word;
+  overflow-wrap: break-word;
+  min-width: 0;
 }
 
 .debate-grid li::before {
@@ -1296,9 +1306,7 @@ textarea:focus {
   transition: all 0.25s ease;
   vertical-align: middle;
   max-width: 100%;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  box-sizing: border-box;
 }
 
 .ref-badge:hover {
@@ -1318,6 +1326,9 @@ textarea:focus {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  max-width: 100%;
+  display: inline-block;
+  vertical-align: bottom;
 }
 
 /* Pro/Contra list items with references */
