@@ -21,11 +21,11 @@
         <button class="nav-item active" data-target="view-dashboard">
           <i class="fa-solid fa-house"></i> Verify Claim
         </button>
+        <button class="nav-item" data-target="view-content-studio">
+          <i class="fa-solid fa-photo-film"></i> Content Studio
+        </button>
         <button class="nav-item" data-target="view-logs">
           <i class="fa-solid fa-terminal"></i> Agent Live-Logs
-        </button>
-        <button class="nav-item" data-target="view-scheduler">
-          <i class="fa-solid fa-calendar-days"></i> Scheduler
         </button>
       </nav>
     </aside>
@@ -47,8 +47,11 @@
           </div>
           <div class="action-bar">
             <div class="suggestions">
-              <button class="btn-suggestion" data-claim="Minum kopi hitam tanpa gula sebelum olahraga terbukti secara klinis meningkatkan pembakaran lemak tubuh secara signifikan.">Ide Kopi</button>
-              <button class="btn-suggestion" data-claim="Mengkonsumsi minuman suplemen kolagen setiap hari dapat menghilangkan kerutan di wajah dalam 2 minggu.">Ide Kolagen</button>
+              <button class="btn-suggestion" data-claim="Minum kopi hitam tanpa gula sebelum olahraga terbukti secara klinis meningkatkan pembakaran lemak tubuh secara signifikan."><i class="fa-solid fa-mug-hot"></i> Kopi & Lemak</button>
+              <button class="btn-suggestion" data-claim="Mengkonsumsi minuman suplemen kolagen setiap hari dapat menghilangkan kerutan di wajah dalam 2 minggu."><i class="fa-solid fa-sparkles"></i> Suplemen Kolagen</button>
+              <button class="btn-suggestion" data-claim="Minum air perasan lemon hangat setiap pagi saat perut kosong dapat mendetoksifikasi racun hati dan menurunkan berat badan."><i class="fa-solid fa-lemon"></i> Air Lemon Detoks</button>
+              <button class="btn-suggestion" data-claim="Metode puasa intermiten (Intermittent Fasting 16/8) terbukti efektif memperbaiki sensitivitas insulin dan merangsang autofagi sel."><i class="fa-solid fa-clock"></i> Intermittent Fasting</button>
+              <button class="btn-suggestion" data-claim="Konsumsi Vitamin C dosis tinggi 1000mg setiap hari ampuh mencegah dan menyembuhkan batuk flu secara instan."><i class="fa-solid fa-capsules"></i> Vitamin C Dosis Tinggi</button>
             </div>
             <button id="btn-verify" class="btn-primary">
               <i class="fa-solid fa-robot"></i> Run Agents
@@ -124,31 +127,77 @@
               <ul id="contra-points"></ul>
             </div>
           </div>
+        </div>
+      </section>
 
-          <div class="card assets-card">
-            <div class="assets-card-header">
-              <h3>Aset Konten Komersial</h3>
-              <button id="btn-refresh-assets" class="btn-secondary btn-small"><i class="fa-solid fa-arrows-rotate"></i> Refresh Assets</button>
-            </div>
-            <div class="assets-tabs">
-               <button class="tab-btn active" data-tab="tiktok">TikTok Script</button>
-               <button class="tab-btn" data-tab="instagram">Instagram Carousel</button>
-            </div>
-            <div id="content-tiktok" class="content-panel active">
-              <div id="tiktok-script-output"></div>
-              <div class="content-panel-actions">
-                <button id="btn-download-txt" class="btn-secondary mt-10" disabled><i class="fa-solid fa-file-lines"></i> Download Script .TXT</button>
-                <button id="btn-schedule-tiktok" class="btn-secondary mt-10"><i class="fa-brands fa-tiktok"></i> Schedule TikTok</button>
+      <!-- VIEW: CONTENT STUDIO -->
+      <section id="view-content-studio" class="view-section hidden">
+        <header class="top-header">
+          <h2>Content Studio</h2>
+          <p>Kelola naskah TikTok, Instagram Carousel canvas, dan publikasi multi-platform.</p>
+        </header>
+
+        <!-- TOP: Multi-Platform Upload & Broadcast Section -->
+        <div class="card broadcast-section-card">
+          <div class="broadcast-section-header">
+            <h4><i class="fa-solid fa-share-nodes"></i> Multi-Platform Upload & Broadcast</h4>
+            <p>Salin naskah/caption ke clipboard dan buka platform sosial media secara langsung.</p>
+          </div>
+          <div class="broadcast-grid">
+            <div class="broadcast-card">
+              <div class="broadcast-card-header font-tiktok">
+                <i class="fa-brands fa-tiktok"></i>
+                <span>Copy TikTok Script</span>
               </div>
+              <p>Salin naskah video & hook ke clipboard lalu buka Web TikTok Creator Studio.</p>
+              <button id="btn-manual-tiktok" class="btn-broadcast btn-broadcast-tiktok">
+                <i class="fa-solid fa-copy"></i> Copy Script & Open TikTok
+              </button>
             </div>
-            <div id="content-instagram" class="content-panel hidden">
-              <div id="instagram-script-output"></div>
-              <div class="content-panel-actions">
-                <button id="btn-download-slide-png" class="btn-secondary mt-10" disabled><i class="fa-solid fa-image"></i> Download Slide Ini</button>
-                <button id="btn-download-carousel-png" class="btn-primary mt-10" disabled><i class="fa-solid fa-images"></i> Download Semua Slide</button>
-                <button id="btn-schedule-instagram" class="btn-secondary mt-10"><i class="fa-brands fa-instagram"></i> Schedule Instagram</button>
-                <button id="btn-post-instagram-now" class="btn-instagram mt-10"><i class="fa-brands fa-instagram"></i> Post to Instagram Now</button>
+            <div class="broadcast-card">
+              <div class="broadcast-card-header font-instagram">
+                <i class="fa-brands fa-instagram"></i>
+                <span>Copy IG Caption</span>
               </div>
+              <p>Salin caption terformat lengkap dengan hashtag medis, lalu buka Instagram Upload.</p>
+              <button id="btn-manual-instagram" class="btn-broadcast btn-broadcast-instagram">
+                <i class="fa-solid fa-copy"></i> Copy Caption & Open IG
+              </button>
+            </div>
+            <div class="broadcast-card">
+              <div class="broadcast-card-header font-whatsapp">
+                <i class="fa-brands fa-whatsapp"></i>
+                <span>Direct WhatsApp Share</span>
+              </div>
+              <p>Buka aplikasi WhatsApp dengan pesan ringkasan terformat siap kirim.</p>
+              <button id="btn-manual-whatsapp" class="btn-broadcast btn-broadcast-whatsapp">
+                <i class="fa-brands fa-whatsapp"></i> Share to WhatsApp
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- BOTTOM: Tabbed Asset Editor -->
+        <div class="card assets-card mt-20">
+          <div class="assets-card-header">
+            <h3>Aset Konten Komersial</h3>
+            <button id="btn-refresh-assets" class="btn-secondary btn-small"><i class="fa-solid fa-arrows-rotate"></i> Refresh Assets</button>
+          </div>
+          <div class="assets-tabs">
+             <button class="tab-btn active" data-tab="tiktok">TikTok Script</button>
+             <button class="tab-btn" data-tab="instagram">Instagram Carousel</button>
+          </div>
+          <div id="content-tiktok" class="content-panel active">
+            <div id="tiktok-script-output"></div>
+            <div class="content-panel-actions">
+              <button id="btn-download-txt" class="btn-secondary mt-10" disabled><i class="fa-solid fa-file-lines"></i> Download Script .TXT</button>
+            </div>
+          </div>
+          <div id="content-instagram" class="content-panel hidden">
+            <div id="instagram-script-output"></div>
+            <div class="content-panel-actions">
+              <button id="btn-download-slide-png" class="btn-secondary mt-10" disabled><i class="fa-solid fa-image"></i> Download Slide Ini</button>
+              <button id="btn-download-carousel-png" class="btn-primary mt-10" disabled><i class="fa-solid fa-images"></i> Download Semua Slide</button>
             </div>
           </div>
         </div>
@@ -164,31 +213,6 @@
           <div class="log-console" id="log-console">
             <div class="log-entry system">&gt; System ready. Awaiting claim...</div>
           </div>
-        </div>
-      </section>
-
-      <!-- VIEW: SCHEDULER -->
-      <section id="view-scheduler" class="view-section hidden">
-        <header class="top-header">
-          <h2>Autopost Scheduler</h2>
-          <p>Manage your queued content and autoposting.</p>
-        </header>
-        <div class="card">
-          <table class="schedule-table">
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Platform</th>
-                <th>Time</th>
-                <th>Status</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody id="schedule-tbody">
-              <!-- Scheduled items injected here -->
-            </tbody>
-          </table>
-          <button id="btn-refresh-schedule" class="btn-secondary mt-15"><i class="fa-solid fa-rotate"></i> Refresh List</button>
         </div>
       </section>
 

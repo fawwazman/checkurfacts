@@ -18,21 +18,53 @@ document.addEventListener('DOMContentLoaded', () => {
           section.classList.remove('active');
         }
       });
-      
-      if (targetId === 'view-scheduler') {
-        loadScheduler();
-      }
     });
   });
 
-  // Suggestion Buttons
-  document.querySelectorAll('.btn-suggestion').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const textarea = document.getElementById('input-claim');
-      textarea.value = btn.getAttribute('data-claim');
-      updateCharCounter();
+  // Dynamic Pool of Health & Medical Claims for Random Suggestions
+  const claimIdeasPool = [
+    { icon: 'fa-mug-hot', label: 'Kopi & Lemak', claim: 'Minum kopi hitam tanpa gula sebelum olahraga terbukti secara klinis meningkatkan pembakaran lemak tubuh secara signifikan.' },
+    { icon: 'fa-sparkles', label: 'Suplemen Kolagen', claim: 'Mengkonsumsi minuman suplemen kolagen setiap hari dapat menghilangkan kerutan di wajah dalam 2 minggu.' },
+    { icon: 'fa-lemon', label: 'Air Lemon Detoks', claim: 'Minum air perasan lemon hangat setiap pagi saat perut kosong dapat mendetoksifikasi racun hati dan menurunkan berat badan.' },
+    { icon: 'fa-clock', label: 'Intermittent Fasting', claim: 'Metode puasa intermiten (Intermittent Fasting 16/8) terbukti efektif memperbaiki sensitivitas insulin dan merangsang autofagi sel.' },
+    { icon: 'fa-capsules', label: 'Vitamin C Dosis Tinggi', claim: 'Konsumsi Vitamin C dosis tinggi 1000mg setiap hari ampuh mencegah dan menyembuhkan batuk flu secara instan.' },
+    { icon: 'fa-dumbbell', label: 'Creatine & Otot', claim: 'Suplemen creatine monohydrate terbukti secara klinis aman meningkatkan kekuatan otot dan kapasitas kognitif otak.' },
+    { icon: 'fa-moon', label: 'Melatonin & Tidur', claim: 'Konsumsi suplemen melatonin 3mg sebelum tidur terbukti memperbaiki kualitas tidur tanpa efek ketergantungan.' },
+    { icon: 'fa-glass-water', label: 'Air Putih 2 Liter', claim: 'Minum air putih minimal 2 liter per hari terbukti secara klinis meningkatkan laju metabolisme basal hingga 30%.' },
+    { icon: 'fa-leaf', label: 'Teh Hijau EGCG', claim: 'Kandungan EGCG dalam teh hijau terbukti membakar lemak perut dan menurunkan risiko penyakit kardiovaskular.' },
+    { icon: 'fa-apple-whole', label: 'Cuka Apel & Gula', claim: 'Minum 1 sendok makan cuka apel sebelum makan nasi terbukti menekan lonjakan kadar gula darah secara signifikan.' },
+    { icon: 'fa-egg', label: 'Telur & Kolesterol', claim: 'Makan 2 butir telur utuh setiap hari terbukti meningkatkan kolesterol baik (HDL) tanpa meningkatkan risiko serangan jantung.' },
+    { icon: 'fa-fire-burner', label: 'Makanan Pedas & BMR', claim: 'Senyawa kapsaisin dalam cabai dan makanan pedas terbukti merangsang termogenesis dan mempercepat pembakaran kalori.' },
+    { icon: 'fa-bed', label: 'Tidur Kurang 6 Jam', claim: 'Tidur kurang dari 6 jam sehari secara konsisten terbukti meningkatkan hormon ghrelin dan memicu obesitas.' },
+    { icon: 'fa-sun', label: 'Vitamin D3 & Imun', claim: 'Berjemur sinar matahari pagi 15 menit terbukti mengaktifkan sintesis Vitamin D3 yang meningkatkan kekebalan tubuh.' },
+    { icon: 'fa-seedling', label: 'Biji Chia & Cerna', claim: 'Biji chia yang direndam air terbukti tinggi serat gel yang memperlambat pencernaan dan menjaga kenyang lebih lama.' }
+  ];
+
+  function renderRandomSuggestions() {
+    const container = document.querySelector('.suggestions');
+    if (!container) return;
+    
+    // Shuffle array and pick 4 random distinct items
+    const shuffled = [...claimIdeasPool].sort(() => 0.5 - Math.random());
+    const selected = shuffled.slice(0, 4);
+
+    container.innerHTML = '';
+    selected.forEach(item => {
+      const btn = document.createElement('button');
+      btn.className = 'btn-suggestion';
+      btn.setAttribute('data-claim', item.claim);
+      btn.innerHTML = `<i class="fa-solid ${item.icon}"></i> ${item.label}`;
+      btn.addEventListener('click', () => {
+        const textarea = document.getElementById('input-claim');
+        textarea.value = item.claim;
+        updateCharCounter();
+      });
+      container.appendChild(btn);
     });
-  });
+  }
+
+  // Render initial random suggestions on load
+  renderRandomSuggestions();
 
   // Character Counter
   function updateCharCounter() {
@@ -165,6 +197,15 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  // Helper function to safely extract clean string text from potential object values returned by AI
+  function getCleanText(val) {
+    if (val === null || val === undefined) return '';
+    if (typeof val === 'object') {
+      return val.text || val.dialogue || val.visual || JSON.stringify(val);
+    }
+    return String(val);
+  }
+
   function renderTikTokStoryboard(script) {
     const container = document.getElementById('tiktok-script-output');
     container.innerHTML = '';
@@ -174,12 +215,15 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
+    const hookText = getCleanText(script.hook);
+    const ctaText = getCleanText(script.cta);
+
     let html = `
       <div class="storyboard-container">
         <!-- Hook Section -->
         <div class="storyboard-hook">
           <span class="badge-hook"><i class="fa-solid fa-fire"></i> HOOK (0-3s)</span>
-          <div class="hook-text">"${script.hook}"</div>
+          <div class="hook-text">"${hookText}"</div>
         </div>
         
         <!-- Scenes Section -->
@@ -188,6 +232,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (script.body && Array.isArray(script.body)) {
       script.body.forEach((scene, index) => {
+        const visualText = getCleanText(scene.visual);
+        const dialogueText = getCleanText(scene.dialogue);
         html += `
           <div class="storyboard-scene-card">
             <div class="scene-header">
@@ -197,11 +243,11 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="scene-content">
               <div class="scene-visual">
                 <div class="scene-label"><i class="fa-solid fa-video"></i> VISUAL CUE</div>
-                <p>${scene.visual}</p>
+                <p>${visualText}</p>
               </div>
               <div class="scene-dialogue">
                 <div class="scene-label"><i class="fa-solid fa-volume-high"></i> VOICE / DIALOGUE</div>
-                <p>"${scene.dialogue}"</p>
+                <p>"${dialogueText}"</p>
               </div>
             </div>
           </div>
@@ -215,7 +261,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <!-- CTA Section -->
         <div class="storyboard-cta">
           <span class="badge-cta"><i class="fa-solid fa-bullhorn"></i> CALL TO ACTION</span>
-          <div class="cta-text">${script.cta}</div>
+          <div class="cta-text">${ctaText}</div>
         </div>
       </div>
     `;
@@ -559,42 +605,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelector('[data-target="view-scheduler"]').click();
   };
 
-  document.getElementById('btn-schedule-tiktok').addEventListener('click', () => {
-    if(lastResult) scheduleContent('tiktok', lastResult.tiktokScript);
-  });
-  document.getElementById('btn-schedule-instagram').addEventListener('click', () => {
-    if(lastResult) scheduleContent('instagram', lastResult.instagramCarousel);
-  });
 
-  // Post to Instagram Now
-  document.getElementById('btn-post-instagram-now').addEventListener('click', async () => {
-    if (!lastResult || !lastResult.instagramCarousel) {
-      return alert('Belum ada konten Instagram. Jalankan investigasi dulu!');
-    }
-    const btn = document.getElementById('btn-post-instagram-now');
-    const originalText = btn.innerHTML;
-    btn.disabled = true;
-    btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Posting...`;
-
-    try {
-      const response = await fetch('/api/post-instagram-now', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          carousel: lastResult.instagramCarousel,
-          claim: lastResult.claim
-        })
-      });
-      const data = await response.json();
-      if (data.error) throw new Error(data.error);
-      alert(data.message || 'Berhasil diposting ke Instagram!');
-    } catch (e) {
-      alert('Gagal posting: ' + e.message);
-    } finally {
-      btn.disabled = false;
-      btn.innerHTML = originalText;
-    }
-  });
 
   // Verification Refresh Button
   document.getElementById('btn-refresh-verification').addEventListener('click', async () => {
@@ -969,25 +980,25 @@ document.addEventListener('DOMContentLoaded', () => {
     txt += `${lastResult.verdictReasoning}\n\n`;
     txt += `=== KONTEN TIKTOK ===\n`;
     if (lastResult.tiktokScript) {
-      txt += `HOOK: ${lastResult.tiktokScript.hook}\n\n`;
+      txt += `HOOK: ${getCleanText(lastResult.tiktokScript.hook)}\n\n`;
       if (lastResult.tiktokScript.body) {
         lastResult.tiktokScript.body.forEach((scene, i) => {
           txt += `--- Scene ${i + 1} (${scene.duration || 10}s) ---\n`;
-          txt += `Visual: ${scene.visual}\n`;
-          txt += `Dialogue: ${scene.dialogue}\n\n`;
+          txt += `Visual: ${getCleanText(scene.visual)}\n`;
+          txt += `Dialogue: ${getCleanText(scene.dialogue)}\n\n`;
         });
       }
-      txt += `CTA: ${lastResult.tiktokScript.cta}\n\n`;
+      txt += `CTA: ${getCleanText(lastResult.tiktokScript.cta)}\n\n`;
     }
     txt += `=== KONTEN INSTAGRAM CAROUSEL ===\n`;
     if (lastResult.instagramCarousel) {
-      txt += `Title: ${lastResult.instagramCarousel.title}\n`;
+      txt += `Title: ${getCleanText(lastResult.instagramCarousel.title)}\n`;
       if (lastResult.instagramCarousel.slides) {
         lastResult.instagramCarousel.slides.forEach((slide, i) => {
-          txt += `Slide ${i + 1}: ${slide}\n`;
+          txt += `Slide ${i + 1}: ${getCleanText(slide)}\n`;
         });
       }
-      txt += `Sources: ${lastResult.instagramCarousel.sources}\n`;
+      txt += `Sources: ${getCleanText(lastResult.instagramCarousel.sources)}\n`;
     }
     
     const dataStr = "data:text/plain;charset=utf-8," + encodeURIComponent(txt);
@@ -995,5 +1006,60 @@ document.addEventListener('DOMContentLoaded', () => {
     dlAnchorElem.setAttribute("href", dataStr);
     dlAnchorElem.setAttribute("download", "checkurfacts-script.txt");
     dlAnchorElem.click();
+  });
+
+  // --- Multi-Platform Manual Share Event Handlers ---
+  document.getElementById('btn-manual-whatsapp').addEventListener('click', () => {
+    if (!lastResult || !lastResult.claim) {
+      return alert('Jalankan investigasi klaim terlebih dahulu!');
+    }
+    const verdictText = lastResult.verdict || 'VERIFIED';
+    const reasoningText = lastResult.verdictReasoning || '';
+    const text = encodeURIComponent(`*CHECKURFACTS MEDIS*\n\n📌 *Klaim:* "${lastResult.claim}"\n⚖️ *Status:* ${verdictText}\n\n📝 *Analisis Sains:*\n${reasoningText}`);
+    window.open(`https://api.whatsapp.com/send?text=${text}`, '_blank');
+  });
+
+  document.getElementById('btn-manual-tiktok').addEventListener('click', async () => {
+    if (!lastResult || !lastResult.tiktokScript) {
+      return alert('Belum ada naskah TikTok. Jalankan investigasi klaim terlebih dahulu!');
+    }
+    const script = lastResult.tiktokScript;
+    let copyText = `HOOK: ${getCleanText(script.hook)}\n\n`;
+    if (script.body && Array.isArray(script.body)) {
+      script.body.forEach((scene, i) => {
+        copyText += `[Scene ${i + 1} - ${scene.duration || 10}s]\nVisual: ${getCleanText(scene.visual)}\nDialogue: "${getCleanText(scene.dialogue)}"\n\n`;
+      });
+    }
+    copyText += `CTA: ${getCleanText(script.cta)}`;
+    
+    try {
+      await navigator.clipboard.writeText(copyText);
+      alert('Naskah TikTok berhasil disalin ke clipboard!');
+    } catch (err) {
+      console.error('Clipboard copy error:', err);
+    }
+    window.open('https://www.tiktok.com/upload', '_blank');
+  });
+
+  document.getElementById('btn-manual-instagram').addEventListener('click', async () => {
+    if (!lastResult || !lastResult.instagramCarousel) {
+      return alert('Belum ada konten Instagram. Jalankan investigasi klaim terlebih dahulu!');
+    }
+    const carousel = lastResult.instagramCarousel;
+    let captionText = `📌 ${getCleanText(carousel.title) || 'CHECKURFACTS INVESTIGATION'}\n\n`;
+    if (carousel.slides && Array.isArray(carousel.slides)) {
+      carousel.slides.forEach((slide, i) => {
+        captionText += `Slide ${i + 1}: ${getCleanText(slide)}\n`;
+      });
+    }
+    captionText += `\n📚 Sources: ${getCleanText(carousel.sources) || 'checkurfacts. verified'}\n\n#checkurfacts #edukasikesehatan #faktamedis #healthfacts #cekfakta`;
+
+    try {
+      await navigator.clipboard.writeText(captionText);
+      alert('Caption Instagram berhasil disalin ke clipboard!');
+    } catch (err) {
+      console.error('Clipboard copy error:', err);
+    }
+    window.open('https://www.instagram.com', '_blank');
   });
 });
