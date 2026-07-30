@@ -15,12 +15,11 @@ let currentModelIndex = 0;
 // Model pool — setiap model punya quota terpisah di free tier
 const GEMINI_MODELS = [
   'gemini-2.0-flash',       // Paling stabil untuk kombinasi Search Grounding + JSON
-  'gemini-3.1-flash',       // Generasi 3.1, model terbaru
-  'gemini-3.1-pro',         // Generasi 3.1 pro
-  'gemini-3.0-flash',       // Generasi 3.0 flash
+  'gemini-2.5-flash',       // Flash terbaru, capable
+  'gemini-2.5-pro',         // Pro-level terbaru
   'gemini-2.0-flash-lite',  // Ringan, quota terpisah
-  'gemini-2.5-flash',       // Capable
-  'gemini-2.5-pro',         // Pro-level
+  'gemini-1.5-flash',       // Fallback stabil
+  'gemini-1.5-pro',         // Pro fallback
 ];
 
 const getApiKeys = () => {
